@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('section_id')->constrained();
             $table->foreignId('subject_id')->constrained();
             $table->foreignId('staff_id')->constrained();
-            $table->string('day', 10) // monday-saturday;
+            $table->string('day', 10); // monday-saturday
             $table->integer('period_no');
             $table->time('start_time');
             $table->time('end_time');
@@ -30,9 +30,9 @@ return new class extends Migration
             $table->decimal('allowances', 10, 2)->default(0);
             $table->decimal('deductions', 10, 2)->default(0);
             $table->decimal('net_salary', 10, 2);
-            $table->string('payment_mode', 15)->default('cash') // cash, upi, bank_transfer;
+            $table->string('payment_mode', 15)->default('cash'); // cash, upi, bank_transfer
             $table->date('payment_date');
-            $table->string('status', 10)->default('pending') // paid, pending;
+            $table->string('status', 10)->default('pending'); // paid, pending
             $table->text('remarks')->nullable();
             $table->timestamps();
         });
@@ -41,7 +41,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->text('content');
-            $table->string('target', 10)->default('all') // all, students, staff, parents;
+            $table->string('target', 10)->default('all'); // all, students, staff, parents
             $table->date('published_at')->nullable();
             $table->foreignId('created_by')->constrained('users');
             $table->boolean('is_active')->default(true);

@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('class_id')->constrained();
             $table->string('fee_type', 50); // tuition, exam, admission, transport
             $table->decimal('amount', 10, 2);
-            $table->string('frequency', 15)->default('monthly') // monthly, quarterly, half_yearly, yearly, one_time;
+            $table->string('frequency', 15)->default('monthly'); // monthly, quarterly, half_yearly, yearly, one_time
             $table->timestamps();
         });
 
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->decimal('total_amount', 10, 2);
             $table->decimal('discount', 10, 2)->default(0);
             $table->decimal('paid_amount', 10, 2)->default(0);
-            $table->string('status', 10)->default('unpaid') // paid, partial, unpaid;
+            $table->string('status', 10)->default('unpaid'); // paid, partial, unpaid
             $table->date('due_date');
             $table->text('remarks')->nullable();
             $table->timestamps();
@@ -46,7 +46,7 @@ return new class extends Migration
             $table->foreignId('fee_invoice_id')->constrained();
             $table->foreignId('student_id')->constrained();
             $table->decimal('amount', 10, 2);
-            $table->string('payment_mode', 15)->default('cash') // cash, upi, bank_transfer, cheque;
+            $table->string('payment_mode', 15)->default('cash'); // cash, upi, bank_transfer, cheque
             $table->string('transaction_ref')->nullable();
             $table->foreignId('received_by')->constrained('users');
             $table->date('payment_date');
