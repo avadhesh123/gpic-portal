@@ -23,7 +23,8 @@ RUN mkdir -p app/Providers app/Http/Controllers database/seeders database/factor
     && chmod -R 775 storage bootstrap/cache
 
 # Run composer update to generate lock file and install
-RUN composer update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
+ENV COMPOSER_ALLOW_SUPERUSER=1
+RUN composer update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader -vvv
 
 # Now copy the full application
 COPY . .
