@@ -17,14 +17,10 @@ COPY . .
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=vendor /app/composer.lock ./composer.lock
 
-RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && chmod -R 775 storage bootstrap/cache \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chmod -R 777 storage bootstrap/cache \
     && cp .env.example .env \
     && php artisan key:generate --force
 
 EXPOSE 10000
-CMD mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && chmod -R 777 storage bootstrap/cache \
-    && php artisan migrate --force \
-    && php artisan db:seed --force \
-    && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+CMD ["sh", "-c", "mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache && chmod -R 777 storage bootstrap/cache && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
