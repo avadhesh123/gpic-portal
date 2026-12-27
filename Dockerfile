@@ -18,9 +18,9 @@ COPY --from=vendor /app/vendor ./vendor
 COPY --from=vendor /app/composer.lock ./composer.lock
 
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chmod -R 777 storage bootstrap/cache \
-    && cp .env.example .env \
-    && php artisan key:generate --force
+    && chmod -R 777 storage bootstrap/cache
+
+RUN chmod +x docker-entrypoint.sh
 
 EXPOSE 10000
-CMD ["sh", "-c", "echo '' > .env && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache && chmod -R 777 storage bootstrap/cache && php artisan config:clear && php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+ENTRYPOINT ["./docker-entrypoint.sh"]
