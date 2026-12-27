@@ -11,18 +11,25 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-# Copy application first
+# Copy application
 COPY . .
 
-# Install dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
-
-# Create storage directories
+# Create required directories before composer
 RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-# Cache config and routes
-RUN php artisan config:clear && php artisan route:clear && php artisan view:clear
+# Create .env so artisan commands work
+RUN cp .env.example .env
+
+# Install without running scripts, then dump autoload separately
+RUN composer install --no-dev --no-scripts --no-interaction --optimize-autoloader \
+    && composer dump-autoload --optimize
+
+# Generate app key and clear caches
+RUN php artisan key:generate --force \
+    && php artisan config:clear \
+    && php artisan route:clear \
+    && php artisan view:clear
 
 EXPOSE 10000
 
