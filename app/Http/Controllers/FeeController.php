@@ -44,7 +44,7 @@ class FeeController extends Controller
         ]);
 
         $totalAmount = collect($request->items)->sum('amount');
-        $sessionId = \App\Models\AcademicSession::where('is_current', true)->value('id') ?? 1;
+        $sessionId = \App\Models\AcademicSession::where('is_active', true)->value('id') ?? 1;
 
         $invoice = FeeInvoice::create([
             'student_id' => $request->student_id,

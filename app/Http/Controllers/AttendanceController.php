@@ -40,7 +40,7 @@ class AttendanceController extends Controller
             'section_id' => 'required',
         ]);
 
-        $sessionId = \App\Models\AcademicSession::where('is_current', true)->value('id') ?? 1;
+        $sessionId = \App\Models\AcademicSession::where('is_active', true)->value('id') ?? 1;
 
         foreach ($request->input('attendance', []) as $studentId => $status) {
             Attendance::updateOrCreate(

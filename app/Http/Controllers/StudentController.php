@@ -49,7 +49,7 @@ class StudentController extends Controller
         ]);
 
         $data = $request->all();
-        $data['academic_session_id'] = AcademicSession::where('is_current', true)->value('id') ?? 1;
+        $data['academic_session_id'] = AcademicSession::where('is_active', true)->value('id') ?? 1;
         $data['admission_no'] = 'GPIC-' . date('Y') . '-' . str_pad(Student::count() + 1, 4, '0', STR_PAD_LEFT);
         $data['admission_date'] = $data['admission_date'] ?? now();
         $data['status'] = 'active';
