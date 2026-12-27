@@ -456,62 +456,35 @@
             </a>
 
             <div class="nav-section">Students</div>
-            <a href="#" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}">
+            <a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}">
                 <i class="fas fa-user-graduate"></i> Students
             </a>
-            <a href="#" class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
+            <a href="{{ route('attendance.index') }}" class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-check"></i> Attendance
             </a>
 
             <div class="nav-section">Academics</div>
-            <a href="#" class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}">
+            <a href="{{ route('classes.index') }}" class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}">
                 <i class="fas fa-chalkboard"></i> Classes & Sections
-            </a>
-            <a href="#" class="nav-link {{ request()->routeIs('subjects.*') ? 'active' : '' }}">
-                <i class="fas fa-book"></i> Subjects
-            </a>
-            <a href="#" class="nav-link {{ request()->routeIs('timetable.*') ? 'active' : '' }}">
-                <i class="fas fa-calendar-alt"></i> Timetable
-            </a>
-
-            <div class="nav-section">Exams</div>
-            <a href="#" class="nav-link {{ request()->routeIs('exams.*') ? 'active' : '' }}">
-                <i class="fas fa-file-alt"></i> Exams
-            </a>
-            <a href="#" class="nav-link {{ request()->routeIs('marks.*') ? 'active' : '' }}">
-                <i class="fas fa-award"></i> Marks & Results
-            </a>
-            <a href="#" class="nav-link {{ request()->routeIs('report-cards.*') ? 'active' : '' }}">
-                <i class="fas fa-id-card"></i> Report Cards
             </a>
 
             <div class="nav-section">Finance</div>
-            <a href="#" class="nav-link {{ request()->routeIs('fees.*') ? 'active' : '' }}">
+            <a href="{{ route('fees.index') }}" class="nav-link {{ request()->routeIs('fees.*') ? 'active' : '' }}">
                 <i class="fas fa-rupee-sign"></i> Fee Collection
-                {{-- <span class="badge">12 due</span> --}}
-            </a>
-            <a href="#" class="nav-link {{ request()->routeIs('fee-structure.*') ? 'active' : '' }}">
-                <i class="fas fa-cog"></i> Fee Structure
-            </a>
-            <a href="#" class="nav-link {{ request()->routeIs('salary.*') ? 'active' : '' }}">
-                <i class="fas fa-money-check-alt"></i> Staff Salary
             </a>
 
             <div class="nav-section">Staff</div>
-            <a href="#" class="nav-link {{ request()->routeIs('staff.*') ? 'active' : '' }}">
+            <a href="{{ route('staff.index') }}" class="nav-link {{ request()->routeIs('staff.*') ? 'active' : '' }}">
                 <i class="fas fa-users"></i> Staff Directory
-            </a>
-            <a href="#" class="nav-link {{ request()->routeIs('staff-attendance.*') ? 'active' : '' }}">
-                <i class="fas fa-clock"></i> Staff Attendance
             </a>
 
             <div class="nav-section">Communication</div>
-            <a href="#" class="nav-link {{ request()->routeIs('notices.*') ? 'active' : '' }}">
+            <a href="{{ route('notices.index') }}" class="nav-link {{ request()->routeIs('notices.*') ? 'active' : '' }}">
                 <i class="fas fa-bullhorn"></i> Notices
             </a>
 
             <div class="nav-section">Settings</div>
-            <a href="#" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+            <a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                 <i class="fas fa-cogs"></i> Settings
             </a>
         </nav>
