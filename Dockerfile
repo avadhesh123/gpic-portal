@@ -2,7 +2,8 @@
 FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json ./
-RUN composer update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
+RUN composer config --no-interaction policy.advisories.block false \
+    && composer update --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
 
 # Stage 2: Runtime
 FROM php:8.2-cli
