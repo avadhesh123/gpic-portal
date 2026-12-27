@@ -14,13 +14,13 @@ return new class extends Migration
             $table->string('employee_id', 20)->unique();
             $table->string('name');
             $table->string('father_name')->nullable();
-            $table->enum('gender', ['male', 'female', 'other']);
+            $table->string('gender', 10) // male, female, other;
             $table->date('dob')->nullable();
             $table->string('phone', 15);
             $table->string('email')->nullable();
             $table->text('address')->nullable();
             $table->string('qualification')->nullable();
-            $table->enum('designation', ['principal', 'teacher', 'clerk', 'accountant', 'peon', 'other'])->default('teacher');
+            $table->string('designation', 20)->default('teacher') // principal, teacher, clerk, accountant, peon, other;
             $table->date('joining_date');
             $table->decimal('salary', 10, 2)->default(0);
             $table->string('photo')->nullable();

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('father_name');
             $table->string('mother_name')->nullable();
-            $table->enum('gender', ['male', 'female', 'other']);
+            $table->string('gender', 10) // male, female, other;
             $table->date('dob');
             $table->string('phone', 15)->nullable();
             $table->string('guardian_phone', 15);
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->date('admission_date');
             $table->string('photo')->nullable();
             $table->string('aadhar', 12)->nullable();
-            $table->enum('status', ['active', 'inactive', 'left', 'passed'])->default('active');
+            $table->string('status', 10)->default('active') // active, inactive, left, passed;
             $table->timestamps();
         });
     }

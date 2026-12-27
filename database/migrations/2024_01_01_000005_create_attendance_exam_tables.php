@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('section_id')->constrained();
             $table->foreignId('academic_session_id')->constrained();
             $table->date('date');
-            $table->enum('status', ['present', 'absent', 'late', 'half_day'])->default('present');
+            $table->string('status', 10)->default('present') // present, absent, late, half_day;
             $table->text('remarks')->nullable();
             $table->foreignId('marked_by')->constrained('users');
             $table->timestamps();
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('staff_id')->constrained();
             $table->date('date');
-            $table->enum('status', ['present', 'absent', 'late', 'half_day', 'leave'])->default('present');
+            $table->string('status', 10)->default('present') // present, absent, late, half_day, leave;
             $table->text('remarks')->nullable();
             $table->timestamps();
 

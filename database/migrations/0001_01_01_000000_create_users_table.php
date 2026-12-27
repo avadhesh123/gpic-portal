@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('phone', 15)->nullable();
             $table->string('password');
-            $table->enum('role', ['admin', 'teacher', 'accountant', 'staff', 'parent'])->default('staff');
+            $table->string('role', 20)->default('staff'); // admin, teacher, accountant, staff, parent
             $table->boolean('is_active')->default(true);
             $table->rememberToken();
             $table->timestamps();

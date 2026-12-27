@@ -37,7 +37,7 @@ return new class extends Migration
             $table->id();
             $table->string('name', 100);
             $table->string('code', 10)->nullable();
-            $table->enum('type', ['theory', 'practical', 'both'])->default('theory');
+            $table->string('type', 10)->default('theory') // theory, practical, both;
             $table->timestamps();
         });
 
