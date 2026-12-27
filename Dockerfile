@@ -11,15 +11,11 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-# Copy composer files first for caching
-COPY composer.json composer.lock* ./
-RUN composer install --no-dev --optimize-autoloader --no-scripts 2>/dev/null || composer install --no-dev --optimize-autoloader --no-scripts --no-interaction
-
-# Copy application
+# Copy application first
 COPY . .
 
-# Run post-install scripts
-RUN composer dump-autoload --optimize
+# Install dependencies
+RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Create storage directories
 RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
