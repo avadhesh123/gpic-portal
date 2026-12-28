@@ -15,6 +15,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // Redirect super_admin to their panel
+        if (auth()->user()->role === 'super_admin') {
+            return redirect()->route('superadmin.dashboard');
+        }
+
         $session = AcademicSession::active();
         $sessionId = $session?->id;
         $today = Carbon::today();

@@ -15,7 +15,18 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin user
+        // Super Admin user (you)
+        User::firstOrCreate(
+            ['email' => 'superadmin@gpic.edu.in'],
+            [
+                'name' => 'Super Admin',
+                'password' => Hash::make('gpic@super2026'),
+                'role' => 'super_admin',
+                'is_active' => true,
+            ]
+        );
+
+        // School Admin user
         User::firstOrCreate(
             ['email' => 'admin@gpic.edu.in'],
             [

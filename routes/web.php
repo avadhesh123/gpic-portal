@@ -11,6 +11,7 @@ use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Route;
 
 // Auth
@@ -72,4 +73,17 @@ Route::middleware('auth')->group(function () {
     // Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    // ── Super Admin Panel ──
+    Route::middleware('role:super_admin')->prefix('superadmin')->name('superadmin.')->group(function () {
+        Route::get('/', [SuperAdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/schools', [SuperAdminController::class, 'schools'])->name('schools');
+        Route::get('/schools/create', [SuperAdminController::class, 'createSchool'])->name('schools.create');
+        Route::post('/schools', [SuperAdminController::class, 'storeSchool'])->name('schools.store');
+        Route::get('/schools/{school}', [SuperAdminController::class, 'showSchool'])->name('schools.show');
+        Route::post('/schools/{school}/activate', [SuperAdminController::class, 'activateSchool'])->name('schools.activate');
+        Route::post('/schools/{school}/suspend', [SuperAdminController::class, 'suspendSchool'])->name('schools.suspend');
+        Route::post('/schools/{school}/payment', [SuperAdminController::class, 'recordPayment'])->name('schools.payment');
+        Route::get('/payments', [SuperAdminController::class, 'payments'])->name('payments');
+    });
 });
