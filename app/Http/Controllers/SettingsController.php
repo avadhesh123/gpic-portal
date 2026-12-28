@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\School;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class SettingsController extends Controller
 {
@@ -18,23 +19,43 @@ class SettingsController extends Controller
     {
         $request->validate([
             'school_logo' => 'nullable|image|max:2048',
+            'name' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:500',
+            'city' => 'nullable|string|max:100',
+            'state' => 'nullable|string|max:100',
+            'phone' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'principal_name' => 'nullable|string|max:255',
         ]);
 
-        // Handle logo upload
-        if ($request->hasFile('school_logo')) {
-            $school = School::find(session('school_id'));
-            if ($school) {
-                $file = $request->file('school_logo');
-                $filename = 'school_' . $school->id . '_logo.' . $file->getClientOriginalExtension();
-                $file->move(public_path('images/logos'), $filename);
-                $school->update(['logo' => 'images/logos/' . $filename]);
-                DB::table('settings')->updateOrInsert(['key' => 'school_logo'], ['value' => 'images/logos/' . $filename]);
+        $school = School::find(session('school_id'));
+
+        if ($school) {
+            // Handle logo upload
+            if ($request->hasFile('school_logo')) {
+                $path = $request->file('school_logo')->store('logos', 'public');
+                $school->logo = $path;
             }
+
+            // Update school fields
+            $school->name = $request->input('name', $school->name);
+            $school->address = $request->input('address', $school->address);
+            $school->city = $request->input('city', $school->city);
+            $school->state = $request->input('state', $school->state);
+            $school->phone = $request->input('phone', $school->phone);
+            $school->email = $request->input('email', $school->email);
+            $school->principal_name = $request->input('principal_name', $school->principal_name);
+            $school->save();
         }
 
-        foreach ($request->except('_token', 'school_logo') as $key => $value) {
-            DB::table('settings')->updateOrInsert(['key' => $key], ['value' => $value ?? '']);
+        // Save academic session to settings
+        if ($request->has('current_session')) {
+            DB::table('settings')->updateOrInsert(
+                ['key' => 'current_session'],
+                ['value' => $request->input('current_session')]
+            );
         }
+
         return back()->with('success', 'Settings saved!');
     }
 }

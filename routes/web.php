@@ -14,6 +14,26 @@ use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\SuperAdminController;
 use Illuminate\Support\Facades\Route;
 
+// Debug route — remove after testing
+Route::get('/debug-school', function () {
+    if (!auth()->check()) return response()->json(['error' => 'not logged in']);
+    $user = auth()->user();
+    $schoolExists = \Illuminate\Support\Facades\Schema::hasTable('schools');
+    $school = $schoolExists && $user->school_id ? \App\Models\School::find($user->school_id) : null;
+    return response()->json([
+        'user_id' => $user->id,
+        'user_name' => $user->name,
+        'user_email' => $user->email,
+        'user_role' => $user->role,
+        'user_school_id' => $user->school_id,
+        'session_school_id' => session('school_id'),
+        'schools_table_exists' => $schoolExists,
+        'school_found' => $school ? true : false,
+        'school_name' => $school->name ?? null,
+        'has_school_id_column_on_users' => \Illuminate\Support\Facades\Schema::hasColumn('users', 'school_id'),
+    ]);
+})->middleware('auth');
+
 // Auth
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);

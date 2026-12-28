@@ -26,6 +26,9 @@ CACHE_STORE=file
 QUEUE_CONNECTION=sync
 EOF
 
+# Create storage symlink for uploaded files
+php artisan storage:link 2>/dev/null || true
+
 # Clear any cached config from build
 php artisan config:clear 2>/dev/null || true
 
