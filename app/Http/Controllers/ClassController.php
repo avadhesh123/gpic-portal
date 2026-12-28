@@ -10,15 +10,21 @@ class ClassController extends Controller
 {
     public function index()
     {
-        $classes = ClassModel::with(['sections', 'subjects'])->withCount('students')->orderBy('sort_order')->get();
+        $schoolId = session('school_id');
+        $classes = ClassModel::with(['sections', 'subjects'])
+            ->where('school_id', $schoolId)
+            ->withCount(['students' => fn($q) => $q->where('school_id', $schoolId)])
+            ->orderBy('sort_order')->get();
         return view('classes.index', compact('classes'));
     }
 
     public function store(Request $request)
     {
         $request->validate(['name' => 'required|string|max:50']);
-        $maxSort = ClassModel::max('sort_order') ?? 0;
+        $schoolId = session('school_id');
+        $maxSort = ClassModel::where('school_id', $schoolId)->max('sort_order') ?? 0;
         ClassModel::create([
+            'school_id' => $schoolId,
             'name' => $request->name,
             'numeric_name' => $request->numeric_name ?? 0,
             'sort_order' => $maxSort + 1,

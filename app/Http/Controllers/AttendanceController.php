@@ -5,25 +5,29 @@ use App\Models\Attendance;
 use App\Models\Student;
 use App\Models\ClassModel;
 use App\Models\Section;
+use App\Models\AcademicSession;
 use Illuminate\Http\Request;
 
 class AttendanceController extends Controller
 {
     public function index(Request $request)
     {
-        $classes = ClassModel::with('sections')->orderBy('sort_order')->get();
+        $schoolId = session('school_id');
+        $classes = ClassModel::with('sections')->where('school_id', $schoolId)->orderBy('sort_order')->get();
         $students = collect();
         $attendances = collect();
         $selectedDate = $request->get('date', date('Y-m-d'));
 
         if ($request->filled('class_id') && $request->filled('section_id')) {
-            $students = Student::where('class_id', $request->class_id)
+            $students = Student::where('school_id', $schoolId)
+                ->where('class_id', $request->class_id)
                 ->where('section_id', $request->section_id)
                 ->where('status', 'active')
                 ->orderBy('name')
                 ->get();
 
-            $attendances = Attendance::where('date', $selectedDate)
+            $attendances = Attendance::where('school_id', $schoolId)
+                ->where('date', $selectedDate)
                 ->where('class_id', $request->class_id)
                 ->where('section_id', $request->section_id)
                 ->pluck('status', 'student_id');
@@ -40,7 +44,8 @@ class AttendanceController extends Controller
             'section_id' => 'required',
         ]);
 
-        $sessionId = \App\Models\AcademicSession::where('is_active', true)->value('id') ?? 1;
+        $schoolId = session('school_id');
+        $sessionId = AcademicSession::where('school_id', $schoolId)->where('is_active', true)->value('id') ?? 1;
 
         foreach ($request->input('attendance', []) as $studentId => $status) {
             Attendance::updateOrCreate(
@@ -51,6 +56,7 @@ class AttendanceController extends Controller
                     'section_id' => $request->section_id,
                 ],
                 [
+                    'school_id' => $schoolId,
                     'status' => $status,
                     'academic_session_id' => $sessionId,
                     'marked_by' => auth()->id(),

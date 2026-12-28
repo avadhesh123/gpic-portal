@@ -58,7 +58,8 @@ class StudentController extends Controller
         $data = $request->all();
         $data['school_id'] = $schoolId;
         $data['academic_session_id'] = AcademicSession::where('school_id', $schoolId)->where('is_active', true)->value('id') ?? 1;
-        $data['admission_no'] = 'GPIC-' . date('Y') . '-' . str_pad(Student::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT);
+        $schoolCode = \App\Models\School::where('id', $schoolId)->value('code') ?? 'SCH';
+        $data['admission_no'] = strtoupper($schoolCode) . '-' . date('Y') . '-' . str_pad(Student::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT);
         $data['admission_date'] = $data['admission_date'] ?? now();
         $data['status'] = 'active';
 
@@ -210,7 +211,7 @@ class StudentController extends Controller
                 'class_id' => $class->id,
                 'section_id' => $section->id,
                 'academic_session_id' => $sessionId,
-                'admission_no' => 'GPIC-' . date('Y') . '-' . str_pad(Student::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT),
+                'admission_no' => strtoupper(\App\Models\School::where('id', $schoolId)->value('code') ?? 'SCH') . '-' . date('Y') . '-' . str_pad(Student::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT),
                 'admission_date' => now(),
                 'status' => 'active',
             ]);

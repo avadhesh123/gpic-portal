@@ -8,7 +8,8 @@ class NoticeController extends Controller
 {
     public function index()
     {
-        $notices = Notice::orderByDesc('published_at')->paginate(20);
+        $schoolId = session('school_id');
+        $notices = Notice::where('school_id', $schoolId)->orderByDesc('published_at')->paginate(20);
         return view('notices.index', compact('notices'));
     }
 
@@ -25,6 +26,7 @@ class NoticeController extends Controller
         ]);
 
         Notice::create([
+            'school_id' => session('school_id'),
             'title' => $request->title,
             'content' => $request->content,
             'published_at' => now(),

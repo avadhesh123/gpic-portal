@@ -8,7 +8,8 @@ class StaffController extends Controller
 {
     public function index()
     {
-        $staff = Staff::where('is_active', true)->orderBy('name')->get();
+        $schoolId = session('school_id');
+        $staff = Staff::where('school_id', $schoolId)->where('is_active', true)->orderBy('name')->get();
         return view('staff.index', compact('staff'));
     }
 
@@ -25,7 +26,9 @@ class StaffController extends Controller
             'phone' => 'required|string',
         ]);
 
+        $schoolId = session('school_id');
         Staff::create([
+            'school_id' => $schoolId,
             'name' => $request->name,
             'father_name' => $request->father_name,
             'gender' => $request->gender ?? 'male',
@@ -35,7 +38,7 @@ class StaffController extends Controller
             'email' => $request->email,
             'address' => $request->address,
             'salary' => $request->salary ?? 0,
-            'employee_id' => 'EMP-' . str_pad(Staff::count() + 1, 4, '0', STR_PAD_LEFT),
+            'employee_id' => 'EMP-' . str_pad(Staff::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT),
             'is_active' => true,
             'joining_date' => $request->joining_date ?? now(),
         ]);
