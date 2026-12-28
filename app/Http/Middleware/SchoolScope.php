@@ -21,6 +21,7 @@ class SchoolScope
             }
 
             session(['school_id' => auth()->user()->school_id]);
+            view()->share('currentSchool', $school);
         }
         return $next($request);
     }

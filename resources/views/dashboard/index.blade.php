@@ -8,9 +8,9 @@
 <div style="background:linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);border-radius:12px;padding:1.5rem 2rem;color:#fff;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;">
     <div>
         <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:.3rem;">Welcome back, {{ auth()->user()->name ?? 'Admin' }}!</h2>
-        <p style="font-size:.82rem;opacity:.8;">Global Public Inter College — {{ date('l, d M Y') }}</p>
+        <p style="font-size:.82rem;opacity:.8;">{{ optional($currentSchool)->name ?? 'School Portal' }} — {{ date('l, d M Y') }}</p>
     </div>
-    <img src="{{ asset('images/gpic-logo.jpg') }}" alt="GPIC" style="width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,.3);display:none;" class="d-md-block">
+    <img src="{{ optional($currentSchool)->logo ? asset('storage/' . $currentSchool->logo) : asset('images/gpic-logo.jpg') }}" alt="Logo" style="width:60px;height:60px;border-radius:50%;border:3px solid rgba(255,255,255,.3);display:none;" class="d-md-block">
 </div>
 
 {{-- KPI Cards --}}

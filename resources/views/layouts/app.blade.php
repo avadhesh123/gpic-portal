@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'GPIC') — Global Public Inter College</title>
-    <link rel="icon" href="{{ asset('images/gpic-logo.jpg') }}" type="image/jpeg">
+    <title>@yield('title', optional($currentSchool)->name ?? 'School Portal')</title>
+    <link rel="icon" href="{{ optional($currentSchool)->logo ? asset('storage/' . $currentSchool->logo) : asset('images/gpic-logo.jpg') }}" type="image/jpeg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         /* ── Reset & Base ── */
@@ -442,10 +442,10 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <img src="{{ asset('images/gpic-logo.jpg') }}" alt="GPIC Logo">
+            <img src="{{ optional($currentSchool)->logo ? asset('storage/' . $currentSchool->logo) : asset('images/gpic-logo.jpg') }}" alt="School Logo">
             <div class="brand-text">
-                Global Public Inter College
-                <small>Gola Gokarannath</small>
+                {{ optional($currentSchool)->name ?? 'School Portal' }}
+                <small>{{ optional($currentSchool)->city ?? '' }}</small>
             </div>
         </div>
 
@@ -504,7 +504,7 @@
         </nav>
 
         <div style="padding:.8rem 1.2rem;border-top:1px solid rgba(255,255,255,.1);font-size:.62rem;color:rgba(255,255,255,.4);text-align:center;">
-            GPIC School Portal v1.0
+            {{ optional($currentSchool)->name ?? 'School' }} Portal v1.0
         </div>
     </aside>
 
@@ -540,7 +540,7 @@
         @yield('content')
 
         <div class="footer">
-            &copy; {{ date('Y') }} Global Public Inter College, Gola Gokarannath — A place for growth & learning
+            &copy; {{ date('Y') }} {{ optional($currentSchool)->name ?? 'School Portal' }}{{ optional($currentSchool)->city ? ', ' . $currentSchool->city : '' }}
         </div>
     </main>
 
