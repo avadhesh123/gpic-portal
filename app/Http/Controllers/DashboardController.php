@@ -20,44 +20,48 @@ class DashboardController extends Controller
             return redirect()->route('superadmin.dashboard');
         }
 
-        $session = AcademicSession::active();
+        $schoolId = session('school_id');
+        $session = AcademicSession::where('school_id', $schoolId)->where('is_active', true)->first();
         $sessionId = $session?->id;
         $today = Carbon::today();
 
-        $totalStudents = Student::where('status', 'active')
+        $totalStudents = Student::where('school_id', $schoolId)->where('status', 'active')
             ->when($sessionId, fn($q) => $q->where('academic_session_id', $sessionId))
             ->count();
 
-        $totalStaff = Staff::where('is_active', true)->count();
-        $teachers = Staff::where('is_active', true)->where('designation', 'teacher')->count();
+        $totalStaff = Staff::where('school_id', $schoolId)->where('is_active', true)->count();
+        $teachers = Staff::where('school_id', $schoolId)->where('is_active', true)->where('designation', 'teacher')->count();
 
-        $presentToday = Attendance::whereDate('date', $today)->where('status', 'present')->count();
+        $presentToday = Attendance::where('school_id', $schoolId)->whereDate('date', $today)->where('status', 'present')->count();
         $attendancePct = $totalStudents > 0 ? round(($presentToday / $totalStudents) * 100) : 0;
 
-        $feeCollectedMonth = FeePayment::whereMonth('payment_date', $today->month)
+        $feeCollectedMonth = FeePayment::whereHas('student', fn($q) => $q->where('school_id', $schoolId))
+            ->whereMonth('payment_date', $today->month)
             ->whereYear('payment_date', $today->year)->sum('amount');
 
         $stats = [
             'total_students' => $totalStudents,
-            'new_admissions' => Student::where('status', 'active')
+            'new_admissions' => Student::where('school_id', $schoolId)->where('status', 'active')
                 ->when($sessionId, fn($q) => $q->where('academic_session_id', $sessionId))
                 ->whereMonth('admission_date', $today->month)->count(),
             'attendance_pct' => $attendancePct,
             'present_today' => $presentToday,
             'fee_collected_month' => $feeCollectedMonth,
-            'fee_pending' => 0, // Calculate from invoices
+            'fee_pending' => 0,
             'total_staff' => $totalStaff,
             'teachers' => $teachers,
         ];
 
         // Attendance by class
-        $classAttendance = ClassModel::orderBy('sort_order')
+        $classAttendance = ClassModel::where('school_id', $schoolId)->orderBy('sort_order')
             ->get()
-            ->map(function ($class) use ($today, $sessionId) {
+            ->map(function ($class) use ($today, $sessionId, $schoolId) {
                 $total = $class->students()->where('status', 'active')
+                    ->where('school_id', $schoolId)
                     ->when($sessionId, fn($q) => $q->where('academic_session_id', $sessionId))
                     ->count();
                 $present = Attendance::where('class_id', $class->id)
+                    ->where('school_id', $schoolId)
                     ->whereDate('date', $today)->where('status', 'present')->count();
                 return [
                     'class' => $class->name,
@@ -70,9 +74,10 @@ class DashboardController extends Controller
             ->values();
 
         $recentPayments = FeePayment::with('student.class')
+            ->whereHas('student', fn($q) => $q->where('school_id', $schoolId))
             ->orderByDesc('created_at')->limit(5)->get();
 
-        $notices = Notice::where('is_active', true)
+        $notices = Notice::where('school_id', $schoolId)->where('is_active', true)
             ->orderByDesc('published_at')->limit(5)->get();
 
         return view('dashboard.index', compact('stats', 'classAttendance', 'recentPayments', 'notices'));
