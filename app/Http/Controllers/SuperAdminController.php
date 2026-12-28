@@ -123,6 +123,37 @@ class SuperAdminController extends Controller
         return redirect()->route('superadmin.schools')->with('success', 'School created with admin user successfully!');
     }
 
+    // ── Edit School Form ──
+    public function editSchool(School $school)
+    {
+        return view('superadmin.school-edit', compact('school'));
+    }
+
+    // ── Update School ──
+    public function updateSchool(Request $request, School $school)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'code' => 'required|string|max:50|unique:schools,code,' . $school->id,
+            'city' => 'nullable|string|max:100',
+            'state' => 'nullable|string|max:100',
+            'phone' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'principal_name' => 'nullable|string|max:255',
+            'board' => 'nullable|string|max:100',
+            'address' => 'nullable|string',
+            'plan' => 'required|in:basic,standard,premium',
+            'yearly_fee' => 'required|numeric|min:0',
+        ]);
+
+        $school->update($request->only([
+            'name', 'code', 'city', 'state', 'phone', 'email',
+            'principal_name', 'board', 'address', 'plan', 'yearly_fee',
+        ]));
+
+        return redirect()->route('superadmin.schools.show', $school)->with('success', 'School info updated!');
+    }
+
     // ── School Detail ──
     public function showSchool(School $school)
     {

@@ -5,6 +5,7 @@
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
     <h2 style="font-size:1.2rem"><i class="fas fa-school"></i> {{ $school->name }} <small style="color:var(--sa-muted)">({{ $school->code }})</small></h2>
     <div style="display:flex;gap:.5rem">
+        <a href="{{ route('superadmin.schools.edit', $school) }}" class="sa-btn sa-btn-primary"><i class="fas fa-edit"></i> Edit Info</a>
         @if($school->is_active)
         <form method="POST" action="{{ route('superadmin.schools.suspend', $school) }}" onsubmit="return confirm('Suspend this school? Their users will be logged out.')">@csrf<button class="sa-btn sa-btn-red"><i class="fas fa-ban"></i> Suspend</button></form>
         @else

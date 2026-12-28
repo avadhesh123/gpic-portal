@@ -81,6 +81,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/schools/create', [SuperAdminController::class, 'createSchool'])->name('schools.create');
         Route::post('/schools', [SuperAdminController::class, 'storeSchool'])->name('schools.store');
         Route::get('/schools/{school}', [SuperAdminController::class, 'showSchool'])->name('schools.show');
+        Route::get('/schools/{school}/edit', [SuperAdminController::class, 'editSchool'])->name('schools.edit');
+        Route::put('/schools/{school}', [SuperAdminController::class, 'updateSchool'])->name('schools.update');
         Route::post('/schools/{school}/activate', [SuperAdminController::class, 'activateSchool'])->name('schools.activate');
         Route::post('/schools/{school}/suspend', [SuperAdminController::class, 'suspendSchool'])->name('schools.suspend');
         Route::post('/schools/{school}/payment', [SuperAdminController::class, 'recordPayment'])->name('schools.payment');
