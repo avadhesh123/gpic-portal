@@ -8,7 +8,7 @@
 <div class="sa-alert sa-alert-error"><ul style="margin:0;padding-left:1rem">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
 @endif
 
-<form method="POST" action="{{ route('superadmin.schools.update', $school) }}">
+<form method="POST" action="{{ route('superadmin.schools.update', $school) }}" enctype="multipart/form-data">
     @csrf @method('PUT')
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
         <div class="sa-card">
@@ -27,6 +27,14 @@
                 <div class="sa-form-group"><label>Principal Name</label><input type="text" name="principal_name" class="sa-input" value="{{ old('principal_name', $school->principal_name) }}"></div>
                 <div class="sa-form-group"><label>Board</label><input type="text" name="board" class="sa-input" value="{{ old('board', $school->board) }}"></div>
                 <div class="sa-form-group"><label>Address</label><textarea name="address" class="sa-input" rows="2">{{ old('address', $school->address) }}</textarea></div>
+                <div class="sa-form-group">
+                    <label>School Logo</label>
+                    @if($school->logo)
+                    <div style="margin-bottom:.5rem"><img src="{{ asset($school->logo) }}" style="max-height:60px;border-radius:.3rem;border:1px solid var(--sa-border)"></div>
+                    @endif
+                    <input type="file" name="logo" class="sa-input" accept="image/*">
+                    <small style="color:var(--sa-muted)">JPG/PNG, max 2MB</small>
+                </div>
             </div>
         </div>
 

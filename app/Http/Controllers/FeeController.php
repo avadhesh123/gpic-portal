@@ -190,13 +190,8 @@ class FeeController extends Controller
             $query->where('class_id', $request->class_id);
         }
 
-        $students = $query->orderBy('name')->get()->map(function ($s) {
-            $s->total_due = $s->feeInvoices->sum(fn($inv) => $inv->total_amount - $inv->paid_amount);
-            return $s;
-        })->sortByDesc('total_due');
+        $students = $query->orderBy('name')->paginate(50);
 
-        $grandTotal = $students->sum('total_due');
-
-        return view('fees.dues', compact('students', 'classes', 'grandTotal'));
+        return view('fees.dues', compact('students', 'classes'));
     }
 }

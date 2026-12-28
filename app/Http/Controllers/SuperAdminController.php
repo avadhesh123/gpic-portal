@@ -144,12 +144,22 @@ class SuperAdminController extends Controller
             'address' => 'nullable|string',
             'plan' => 'required|in:basic,standard,premium',
             'yearly_fee' => 'required|numeric|min:0',
+            'logo' => 'nullable|image|max:2048',
         ]);
 
-        $school->update($request->only([
+        $data = $request->only([
             'name', 'code', 'city', 'state', 'phone', 'email',
             'principal_name', 'board', 'address', 'plan', 'yearly_fee',
-        ]));
+        ]);
+
+        if ($request->hasFile('logo')) {
+            $file = $request->file('logo');
+            $filename = 'school_' . $school->id . '_logo.' . $file->getClientOriginalExtension();
+            $file->move(public_path('images/logos'), $filename);
+            $data['logo'] = 'images/logos/' . $filename;
+        }
+
+        $school->update($data);
 
         return redirect()->route('superadmin.schools.show', $school)->with('success', 'School info updated!');
     }
