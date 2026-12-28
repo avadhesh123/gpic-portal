@@ -13,7 +13,7 @@
         <div class="alert alert-error" style="background:#fef2f2;color:#991b1b;padding:.75rem;border-radius:.5rem;margin-bottom:1rem">{{ session('error') }}</div>
         @endif
 
-        <form method="POST" action="{{ route('fees.bulkStore') }}">
+        <form method="POST" action="{{ route('fees.bulk.store') }}">
             @csrf
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
                 <div class="form-group">

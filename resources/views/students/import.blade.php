@@ -20,7 +20,7 @@
             </div>
             @endif
 
-            <form method="POST" action="{{ route('students.importCsv') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('students.import.store') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="form-group">
                     <label>CSV File *</label>
@@ -58,7 +58,7 @@
                 </tbody>
             </table>
             <div style="margin-top:1rem">
-                <a href="{{ route('students.exportCsv') }}" class="btn btn-outline btn-sm"><i class="fas fa-download"></i> Download Sample CSV</a>
+                <a href="{{ route('students.export') }}" class="btn btn-outline btn-sm"><i class="fas fa-download"></i> Download Sample CSV</a>
             </div>
         </div>
     </div>

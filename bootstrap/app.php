@@ -9,7 +9,13 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->alias([
+            'role' => \App\Http\Middleware\CheckRole::class,
+            'school' => \App\Http\Middleware\SchoolScope::class,
+        ]);
+        $middleware->appendToGroup('web', [
+            \App\Http\Middleware\SchoolScope::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

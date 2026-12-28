@@ -9,6 +9,8 @@ use App\Http\Controllers\FeeController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TransportController;
+use App\Http\Controllers\FamilyController;
 use Illuminate\Support\Facades\Route;
 
 // Auth
@@ -23,6 +25,9 @@ Route::middleware('auth')->group(function () {
     // Students
     Route::resource('students', StudentController::class);
     Route::get('/api/sections/{classId}', [StudentController::class, 'getSections'])->name('api.sections');
+    Route::get('/students-export', [StudentController::class, 'exportCsv'])->name('students.export');
+    Route::get('/students-import', [StudentController::class, 'showImport'])->name('students.import');
+    Route::post('/students-import', [StudentController::class, 'importCsv'])->name('students.import.store');
 
     // Classes & Sections
     Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
@@ -39,6 +44,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/fees/create', [FeeController::class, 'create'])->name('fees.create');
     Route::post('/fees', [FeeController::class, 'store'])->name('fees.store');
     Route::post('/fees/{invoice}/pay', [FeeController::class, 'collectPayment'])->name('fees.pay');
+    Route::get('/fees/bulk', [FeeController::class, 'bulkCreate'])->name('fees.bulk');
+    Route::post('/fees/bulk', [FeeController::class, 'bulkStore'])->name('fees.bulk.store');
+    Route::get('/fees/dues', [FeeController::class, 'duesReport'])->name('fees.dues');
+
+    // Transport
+    Route::get('/transport', [TransportController::class, 'index'])->name('transport.index');
+    Route::post('/transport', [TransportController::class, 'store'])->name('transport.store');
+    Route::post('/transport/{route}/stops', [TransportController::class, 'addStop'])->name('transport.addStop');
+    Route::delete('/transport/{route}', [TransportController::class, 'destroy'])->name('transport.destroy');
+    Route::get('/api/transport-stops/{routeId}', [TransportController::class, 'getStops'])->name('api.transportStops');
+
+    // Families (Siblings)
+    Route::get('/families', [FamilyController::class, 'index'])->name('families.index');
+    Route::get('/families/create', [FamilyController::class, 'create'])->name('families.create');
+    Route::post('/families', [FamilyController::class, 'store'])->name('families.store');
+    Route::get('/families/{family}', [FamilyController::class, 'show'])->name('families.show');
+    Route::post('/families/{family}/link', [FamilyController::class, 'linkStudent'])->name('families.link');
+    Route::delete('/families/{family}/unlink/{student}', [FamilyController::class, 'unlinkStudent'])->name('families.unlink');
 
     // Staff
     Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
