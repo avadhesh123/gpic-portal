@@ -1,5 +1,4 @@
 #!/bin/sh
-set -e
 
 cd /var/www/html
 
@@ -12,7 +11,7 @@ cat > .env << EOF
 APP_NAME="${APP_NAME:-GPIC School Portal}"
 APP_ENV="${APP_ENV:-production}"
 APP_KEY="${APP_KEY}"
-APP_DEBUG="${APP_DEBUG:-false}"
+APP_DEBUG="${APP_DEBUG:-true}"
 APP_URL="${APP_URL:-http://localhost}"
 DB_CONNECTION="${DB_CONNECTION:-pgsql}"
 DB_HOST="${DB_HOST:-127.0.0.1}"
@@ -30,11 +29,15 @@ EOF
 # Clear any cached config from build
 php artisan config:clear 2>/dev/null || true
 
-# Run migrations
-php artisan migrate --force 2>&1 || echo "Migration warning (may already be done)"
+# Run migrations - show full output
+echo "===== RUNNING MIGRATIONS ====="
+php artisan migrate --force 2>&1
+echo "===== MIGRATION STATUS ====="
+php artisan migrate:status 2>&1
+echo "===== MIGRATIONS DONE ====="
 
 # Seed only if needed
-php artisan db:seed --force 2>&1 || echo "Seeding warning (may already be done)"
+php artisan db:seed --force 2>&1 || echo "Seeding warning"
 
 # Start server
 exec php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
