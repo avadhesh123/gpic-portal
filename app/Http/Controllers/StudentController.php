@@ -5,13 +5,16 @@ use App\Models\Student;
 use App\Models\ClassModel;
 use App\Models\Section;
 use App\Models\AcademicSession;
+use App\Models\TransportRoute;
+use App\Models\Family;
 use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Student::with(['class', 'section']);
+        $schoolId = session('school_id');
+        $query = Student::with(['class', 'section', 'family'])->where('school_id', $schoolId);
 
         if ($request->filled('class_id')) {
             $query->where('class_id', $request->class_id);
@@ -26,16 +29,19 @@ class StudentController extends Controller
         }
 
         $students = $query->orderBy('name')->paginate(30);
-        $classes = ClassModel::orderBy('sort_order')->get();
+        $classes = ClassModel::where('school_id', $schoolId)->orderBy('sort_order')->get();
 
         return view('students.index', compact('students', 'classes'));
     }
 
     public function create()
     {
-        $classes = ClassModel::with('sections')->orderBy('sort_order')->get();
-        $sessions = AcademicSession::orderByDesc('start_date')->get();
-        return view('students.create', compact('classes', 'sessions'));
+        $schoolId = session('school_id');
+        $classes = ClassModel::with('sections')->where('school_id', $schoolId)->orderBy('sort_order')->get();
+        $sessions = AcademicSession::where('school_id', $schoolId)->orderByDesc('start_date')->get();
+        $routes = TransportRoute::where('school_id', $schoolId)->where('is_active', true)->with('stops')->get();
+        $families = Family::where('school_id', $schoolId)->orderBy('father_name')->get();
+        return view('students.create', compact('classes', 'sessions', 'routes', 'families'));
     }
 
     public function store(Request $request)
@@ -48,9 +54,11 @@ class StudentController extends Controller
             'section_id' => 'required|exists:sections,id',
         ]);
 
+        $schoolId = session('school_id');
         $data = $request->all();
-        $data['academic_session_id'] = AcademicSession::where('is_active', true)->value('id') ?? 1;
-        $data['admission_no'] = 'GPIC-' . date('Y') . '-' . str_pad(Student::count() + 1, 4, '0', STR_PAD_LEFT);
+        $data['school_id'] = $schoolId;
+        $data['academic_session_id'] = AcademicSession::where('school_id', $schoolId)->where('is_active', true)->value('id') ?? 1;
+        $data['admission_no'] = 'GPIC-' . date('Y') . '-' . str_pad(Student::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT);
         $data['admission_date'] = $data['admission_date'] ?? now();
         $data['status'] = 'active';
 
@@ -61,15 +69,18 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
-        $student->load(['class', 'section', 'feeInvoices', 'attendances']);
+        $student->load(['class', 'section', 'feeInvoices', 'attendances', 'family.students.class', 'transportRoute', 'transportStop']);
         return view('students.show', compact('student'));
     }
 
     public function edit(Student $student)
     {
-        $classes = ClassModel::with('sections')->orderBy('sort_order')->get();
-        $sessions = AcademicSession::orderByDesc('start_date')->get();
-        return view('students.edit', compact('student', 'classes', 'sessions'));
+        $schoolId = session('school_id');
+        $classes = ClassModel::with('sections')->where('school_id', $schoolId)->orderBy('sort_order')->get();
+        $sessions = AcademicSession::where('school_id', $schoolId)->orderByDesc('start_date')->get();
+        $routes = TransportRoute::where('school_id', $schoolId)->where('is_active', true)->with('stops')->get();
+        $families = Family::where('school_id', $schoolId)->orderBy('father_name')->get();
+        return view('students.edit', compact('student', 'classes', 'sessions', 'routes', 'families'));
     }
 
     public function update(Request $request, Student $student)
@@ -82,7 +93,6 @@ class StudentController extends Controller
         ]);
 
         $student->update($request->all());
-
         return redirect()->route('students.index')->with('success', 'Student updated!');
     }
 
@@ -94,7 +104,125 @@ class StudentController extends Controller
 
     public function getSections($classId)
     {
-        $sections = Section::where('class_id', $classId)->get(['id', 'name']);
-        return response()->json($sections);
+        return response()->json(Section::where('class_id', $classId)->get(['id', 'name']));
+    }
+
+    // ── CSV DOWNLOAD ──
+    public function exportCsv(Request $request)
+    {
+        $schoolId = session('school_id');
+        $query = Student::with(['class', 'section', 'family', 'transportRoute', 'transportStop'])
+            ->where('school_id', $schoolId);
+
+        if ($request->filled('class_id')) {
+            $query->where('class_id', $request->class_id);
+        }
+
+        $students = $query->orderBy('name')->get();
+
+        $csv = "Admission No,Name,Father Name,Mother Name,Gender,DOB,Phone,Guardian Phone,Class,Section,Address,Aadhar,Family Code,Transport Route,Transport Stop,Status\n";
+        foreach ($students as $s) {
+            $csv .= implode(',', [
+                $s->admission_no,
+                '"' . str_replace('"', '""', $s->name) . '"',
+                '"' . str_replace('"', '""', $s->father_name) . '"',
+                '"' . str_replace('"', '""', $s->mother_name ?? '') . '"',
+                $s->gender,
+                $s->dob ? $s->dob->format('Y-m-d') : '',
+                $s->phone ?? '',
+                $s->guardian_phone ?? '',
+                $s->class->name ?? '',
+                $s->section->name ?? '',
+                '"' . str_replace('"', '""', $s->address ?? '') . '"',
+                $s->aadhar ?? '',
+                $s->family->family_code ?? '',
+                $s->transportRoute->route_name ?? '',
+                $s->transportStop->stop_name ?? '',
+                $s->status,
+            ]) . "\n";
+        }
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="students_' . date('Y-m-d') . '.csv"',
+        ]);
+    }
+
+    // ── CSV UPLOAD ──
+    public function showImport()
+    {
+        return view('students.import');
+    }
+
+    public function importCsv(Request $request)
+    {
+        $request->validate(['csv_file' => 'required|file|mimes:csv,txt|max:5120']);
+
+        $schoolId = session('school_id');
+        $sessionId = AcademicSession::where('school_id', $schoolId)->where('is_active', true)->value('id') ?? 1;
+
+        $file = $request->file('csv_file');
+        $rows = array_map('str_getcsv', file($file->getRealPath()));
+        $header = array_map('strtolower', array_map('trim', array_shift($rows)));
+
+        $imported = 0;
+        $errors = [];
+
+        foreach ($rows as $i => $row) {
+            if (count($row) < 4) continue;
+            $data = array_combine($header, array_pad($row, count($header), ''));
+
+            $name = trim($data['name'] ?? '');
+            $fatherName = trim($data['father name'] ?? $data['father_name'] ?? '');
+
+            if (empty($name) || empty($fatherName)) {
+                $errors[] = "Row " . ($i + 2) . ": Name and Father Name required.";
+                continue;
+            }
+
+            $className = trim($data['class'] ?? '');
+            $sectionName = trim($data['section'] ?? 'A');
+
+            $class = ClassModel::where('school_id', $schoolId)->where('name', 'ilike', $className)->first();
+            if (!$class) {
+                $errors[] = "Row " . ($i + 2) . ": Class '{$className}' not found.";
+                continue;
+            }
+
+            $section = Section::where('class_id', $class->id)->where('name', 'ilike', $sectionName)->first()
+                     ?? Section::where('class_id', $class->id)->first();
+            if (!$section) {
+                $errors[] = "Row " . ($i + 2) . ": No section for class '{$className}'.";
+                continue;
+            }
+
+            Student::create([
+                'school_id' => $schoolId,
+                'name' => $name,
+                'father_name' => $fatherName,
+                'mother_name' => trim($data['mother name'] ?? $data['mother_name'] ?? ''),
+                'gender' => strtolower(trim($data['gender'] ?? 'male')),
+                'dob' => !empty($data['dob']) ? $data['dob'] : null,
+                'phone' => trim($data['phone'] ?? ''),
+                'guardian_phone' => trim($data['guardian phone'] ?? $data['guardian_phone'] ?? ''),
+                'address' => trim($data['address'] ?? ''),
+                'aadhar' => trim($data['aadhar'] ?? ''),
+                'class_id' => $class->id,
+                'section_id' => $section->id,
+                'academic_session_id' => $sessionId,
+                'admission_no' => 'GPIC-' . date('Y') . '-' . str_pad(Student::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT),
+                'admission_date' => now(),
+                'status' => 'active',
+            ]);
+            $imported++;
+        }
+
+        $msg = "{$imported} students imported!";
+        if (count($errors) > 0) {
+            $msg .= " " . count($errors) . " rows had errors.";
+            session()->flash('import_errors', $errors);
+        }
+
+        return redirect()->route('students.index')->with('success', $msg);
     }
 }

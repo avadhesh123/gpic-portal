@@ -30,6 +30,44 @@
         </div>
     </div>
 </div>
+{{-- Transport Info --}}
+@if($student->transportRoute)
+<div class="card" style="margin-top:1rem;max-width:900px">
+    <div class="card-header"><h3><i class="fas fa-bus"></i> Transport</h3></div>
+    <div class="card-body" style="font-size:.85rem">
+        <strong>Route:</strong> {{ $student->transportRoute->route_name }}
+        @if($student->transportStop)
+        &nbsp;|&nbsp; <strong>Stop:</strong> {{ $student->transportStop->stop_name }} (₹{{ number_format($student->transportStop->monthly_fee) }}/mo)
+        @endif
+        @if($student->transportRoute->vehicle_number)
+        &nbsp;|&nbsp; <strong>Vehicle:</strong> {{ $student->transportRoute->vehicle_number }}
+        @endif
+    </div>
+</div>
+@endif
+
+{{-- Siblings --}}
+@if($student->family)
+<div class="card" style="margin-top:1rem;max-width:900px">
+    <div class="card-header"><h3><i class="fas fa-users"></i> Siblings ({{ $student->family->family_code }})</h3></div>
+    <div class="card-body" style="padding:0">
+        <table class="data-table" style="font-size:.85rem">
+            <thead><tr><th>Name</th><th>Class</th><th>Adm No</th><th>Dues</th></tr></thead>
+            <tbody>
+            @foreach($student->family->students as $sibling)
+            <tr style="{{ $sibling->id == $student->id ? 'background:#f0f9ff' : '' }}">
+                <td>{{ $sibling->id == $student->id ? '→ ' : '' }}<a href="{{ route('students.show', $sibling) }}">{{ $sibling->name }}</a></td>
+                <td>{{ $sibling->class->name ?? '-' }}</td>
+                <td>{{ $sibling->admission_no }}</td>
+                <td style="color:{{ $sibling->totalDue() > 0 ? 'var(--red)' : 'var(--green)' }}">₹{{ number_format($sibling->totalDue()) }}</td>
+            </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
+
 <div style="margin-top:1rem">
     <a href="{{ route('students.edit', $student) }}" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i> Edit</a>
     <a href="{{ route('students.index') }}" class="btn btn-outline btn-sm">← Back</a>

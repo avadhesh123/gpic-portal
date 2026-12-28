@@ -459,6 +459,9 @@
             <a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}">
                 <i class="fas fa-user-graduate"></i> Students
             </a>
+            <a href="{{ route('families.index') }}" class="nav-link {{ request()->routeIs('families.*') ? 'active' : '' }}">
+                <i class="fas fa-users-cog"></i> Families / Siblings
+            </a>
             <a href="{{ route('attendance.index') }}" class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-check"></i> Attendance
             </a>
@@ -469,8 +472,19 @@
             </a>
 
             <div class="nav-section">Finance</div>
-            <a href="{{ route('fees.index') }}" class="nav-link {{ request()->routeIs('fees.*') ? 'active' : '' }}">
+            <a href="{{ route('fees.index') }}" class="nav-link {{ request()->routeIs('fees.index') ? 'active' : '' }}">
                 <i class="fas fa-rupee-sign"></i> Fee Collection
+            </a>
+            <a href="{{ route('fees.bulk') }}" class="nav-link {{ request()->routeIs('fees.bulk*') ? 'active' : '' }}">
+                <i class="fas fa-file-invoice"></i> Bulk Invoice
+            </a>
+            <a href="{{ route('fees.dues') }}" class="nav-link {{ request()->routeIs('fees.dues') ? 'active' : '' }}">
+                <i class="fas fa-exclamation-triangle"></i> Dues Report
+            </a>
+
+            <div class="nav-section">Transport</div>
+            <a href="{{ route('transport.index') }}" class="nav-link {{ request()->routeIs('transport.*') ? 'active' : '' }}">
+                <i class="fas fa-bus"></i> Transport Routes
             </a>
 
             <div class="nav-section">Staff</div>

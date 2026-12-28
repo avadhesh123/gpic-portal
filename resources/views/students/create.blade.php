@@ -66,6 +66,34 @@
                 <label>Address</label>
                 <textarea name="address" class="form-control" rows="2">{{ old('address') }}</textarea>
             </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+                <div class="form-group">
+                    <label>Family</label>
+                    <select name="family_id" class="form-control">
+                        <option value="">-- None --</option>
+                        @foreach($families ?? [] as $f)
+                        <option value="{{ $f->id }}" {{ old('family_id') == $f->id ? 'selected' : '' }}>{{ $f->family_code }} - {{ $f->father_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Transport Route</label>
+                    <select name="transport_route_id" class="form-control" id="routeSelect" onchange="loadStops(this.value)">
+                        <option value="">-- None --</option>
+                        @foreach($routes ?? [] as $r)
+                        <option value="{{ $r->id }}" {{ old('transport_route_id') == $r->id ? 'selected' : '' }}>{{ $r->route_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Transport Stop</label>
+                    <select name="transport_stop_id" class="form-control" id="stopSelect">
+                        <option value="">-- Select Route First --</option>
+                    </select>
+                </div>
+            </div>
+
             <div style="display:flex;gap:.5rem;margin-top:1rem">
                 <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save Student</button>
                 <a href="{{ route('students.index') }}" class="btn btn-outline">Cancel</a>
@@ -84,6 +112,17 @@
 
 @push('scripts')
 <script>
+function loadStops(routeId) {
+    var sel = document.getElementById('stopSelect');
+    sel.innerHTML = '<option value="">Loading...</option>';
+    if (!routeId) { sel.innerHTML = '<option value="">-- Select Route First --</option>'; return; }
+    fetch('/api/transport-stops/' + routeId)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            sel.innerHTML = '<option value="">-- Select Stop --</option>';
+            data.forEach(function(s) { sel.innerHTML += '<option value="' + s.id + '">' + s.stop_name + ' (₹' + s.monthly_fee + '/mo)</option>'; });
+        });
+}
 function loadSections(classId) {
     var sel = document.getElementById('sectionSelect');
     sel.innerHTML = '<option value="">Loading...</option>';

@@ -14,7 +14,11 @@
         <input type="text" name="search" class="form-control" style="width:220px" placeholder="Search name / admission no..." value="{{ request('search') }}">
         <button class="btn btn-primary btn-sm"><i class="fas fa-search"></i> Search</button>
     </form>
-    <a href="{{ route('students.create') }}" class="btn btn-success"><i class="fas fa-plus"></i> Add Student</a>
+    <div style="display:flex;gap:.5rem">
+        <a href="{{ route('students.exportCsv') }}" class="btn btn-outline btn-sm"><i class="fas fa-download"></i> CSV Export</a>
+        <a href="{{ route('students.import') }}" class="btn btn-outline btn-sm"><i class="fas fa-upload"></i> CSV Import</a>
+        <a href="{{ route('students.create') }}" class="btn btn-success"><i class="fas fa-plus"></i> Add Student</a>
+    </div>
 </div>
 
 <div class="card">
