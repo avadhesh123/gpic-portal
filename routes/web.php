@@ -18,19 +18,17 @@ use Illuminate\Support\Facades\Route;
 Route::get('/debug-school', function () {
     if (!auth()->check()) return response()->json(['error' => 'not logged in']);
     $user = auth()->user();
-    $schoolExists = \Illuminate\Support\Facades\Schema::hasTable('schools');
-    $school = $schoolExists && $user->school_id ? \App\Models\School::find($user->school_id) : null;
+    $school = $user->school_id ? \App\Models\School::find($user->school_id) : null;
     return response()->json([
-        'user_id' => $user->id,
-        'user_name' => $user->name,
-        'user_email' => $user->email,
-        'user_role' => $user->role,
-        'user_school_id' => $user->school_id,
+        'user' => ['id' => $user->id, 'name' => $user->name, 'school_id' => $user->school_id, 'role' => $user->role],
         'session_school_id' => session('school_id'),
-        'schools_table_exists' => $schoolExists,
-        'school_found' => $school ? true : false,
-        'school_name' => $school->name ?? null,
-        'has_school_id_column_on_users' => \Illuminate\Support\Facades\Schema::hasColumn('users', 'school_id'),
+        'school' => $school ? $school->name : null,
+        'columns' => [
+            'staff_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('staff', 'school_id'),
+            'classes_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('classes', 'school_id'),
+            'notices_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('notices', 'school_id'),
+            'attendances_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('attendances', 'school_id'),
+        ],
     ]);
 })->middleware('auth');
 
