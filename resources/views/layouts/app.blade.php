@@ -527,7 +527,21 @@
             @endif
         </nav>
 
-        <div style="padding:.8rem 1.2rem;border-top:1px solid rgba(255,255,255,.1);font-size:.62rem;color:rgba(255,255,255,.4);text-align:center;">
+        {{-- Logged-in user info + Logout --}}
+        <div style="padding:.8rem 1.2rem;border-top:1px solid rgba(255,255,255,.15);">
+            <div style="font-size:.75rem;color:rgba(255,255,255,.7);margin-bottom:.4rem;">
+                <i class="fas fa-user-circle"></i> {{ auth()->user()->name }}
+                <span style="display:block;font-size:.65rem;color:rgba(255,255,255,.4);margin-top:2px;">{{ ucfirst(auth()->user()->role) }}</span>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" style="width:100%;padding:.45rem;background:rgba(220,38,38,.8);color:#fff;border:none;border-radius:6px;font-size:.75rem;cursor:pointer;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </form>
+        </div>
+
+        <div style="padding:.5rem 1.2rem;font-size:.6rem;color:rgba(255,255,255,.35);text-align:center;">
             {{ optional($currentSchool)->name ?? 'School' }} Portal v1.0
         </div>
     </aside>
