@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,15 +18,20 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $request->validate([
             'email' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        // Allow login with email or username
-        $field = filter_var($credentials['email'], FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        $login = $request->input('email');
+        $password = $request->input('password');
 
-        if (Auth::attempt([$field => $credentials['email'], 'password' => $credentials['password'], 'is_active' => true], $request->boolean('remember'))) {
+        // Find user by email, phone, or admission_no (stored in email field)
+        $user = User::where('email', $login)
+            ->orWhere('phone', $login)
+            ->first();
+
+        if ($user && $user->is_active && Auth::attempt(['email' => $user->email, 'password' => $password], $request->boolean('remember'))) {
             $request->session()->regenerate();
             return redirect()->intended(route('dashboard'));
         }

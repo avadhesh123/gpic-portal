@@ -7,7 +7,9 @@ use App\Models\Section;
 use App\Models\AcademicSession;
 use App\Models\TransportRoute;
 use App\Models\Family;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class StudentController extends Controller
 {
@@ -63,9 +65,21 @@ class StudentController extends Controller
         $data['admission_date'] = $data['admission_date'] ?? now();
         $data['status'] = 'active';
 
+        // Auto-create user account (admission_no = username & password)
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['admission_no'], // admission_no as login
+            'phone' => $data['phone'] ?? $data['guardian_phone'] ?? null,
+            'password' => Hash::make($data['admission_no']), // admission_no as password
+            'role' => 'student',
+            'school_id' => $schoolId,
+            'is_active' => true,
+        ]);
+
+        $data['user_id'] = $user->id;
         Student::create($data);
 
-        return redirect()->route('students.index')->with('success', 'Student added successfully!');
+        return redirect()->route('students.index')->with('success', "Student added! Login: {$data['admission_no']} / Password: {$data['admission_no']}");
     }
 
     public function show(Student $student)

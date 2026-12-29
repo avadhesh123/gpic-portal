@@ -2,7 +2,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Staff;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class StaffController extends Controller
 {
@@ -23,12 +25,35 @@ class StaffController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'designation' => 'required|string',
-            'phone' => 'required|string',
+            'phone' => 'required|string|unique:staff,phone',
         ]);
 
         $schoolId = session('school_id');
+
+        // Map designation to role
+        $roleMap = [
+            'principal' => 'admin',
+            'vice_principal' => 'manager',
+            'manager' => 'manager',
+            'accountant' => 'accountant',
+            'clerk' => 'accountant',
+        ];
+        $role = $roleMap[strtolower($request->designation)] ?? 'teacher';
+
+        // Auto-create user account (phone = username & password)
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->phone, // phone as login username
+            'phone' => $request->phone,
+            'password' => Hash::make($request->phone), // phone as default password
+            'role' => $role,
+            'school_id' => $schoolId,
+            'is_active' => true,
+        ]);
+
         Staff::create([
             'school_id' => $schoolId,
+            'user_id' => $user->id,
             'name' => $request->name,
             'father_name' => $request->father_name,
             'gender' => $request->gender ?? 'male',
@@ -42,7 +67,8 @@ class StaffController extends Controller
             'is_active' => true,
             'joining_date' => $request->joining_date ?? now(),
         ]);
-        return redirect()->route('staff.index')->with('success', 'Staff member added!');
+
+        return redirect()->route('staff.index')->with('success', "Staff added! Login: {$request->phone} / Password: {$request->phone}");
     }
 
     public function edit(Staff $staff)
@@ -67,6 +93,12 @@ class StaffController extends Controller
             'salary' => $request->salary ?? $staff->salary,
             'is_active' => $request->is_active ?? $staff->is_active,
         ]);
+
+        // Update linked user name if exists
+        if ($staff->user_id) {
+            User::where('id', $staff->user_id)->update(['name' => $request->name]);
+        }
+
         return redirect()->route('staff.index')->with('success', 'Staff updated!');
     }
 }

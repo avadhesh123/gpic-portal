@@ -141,9 +141,9 @@
 </head>
 <body>
     <div class="login-left">
-        <img src="{{ asset('images/gpic-logo.jpg') }}" alt="GPIC Logo">
-        <h1>Global Public Inter College</h1>
-        <p>Gola Gokarannath</p>
+        <img src="{{ asset('images/gpic-logo.jpg') }}" alt="School Logo">
+        <h1>School Portal</h1>
+        <p>Manage your school efficiently</p>
     </div>
 
     <div class="login-right">
@@ -151,15 +151,15 @@
             @csrf
 
             <h2>Sign In</h2>
-            <p class="sub">Access the school portal</p>
+            <p class="sub">Admin / Staff / Student / Parent</p>
 
             @if($errors->any())
             <div class="error-box">{{ $errors->first() }}</div>
             @endif
 
             <div class="field">
-                <label for="email">Email or Username</label>
-                <input type="text" id="email" name="email" value="{{ old('email') }}" required autofocus placeholder="admin@gpic.edu.in">
+                <label for="email">Email / Mobile No / Admission No</label>
+                <input type="text" id="email" name="email" value="{{ old('email') }}" required autofocus placeholder="Enter email, mobile or admission no">
             </div>
 
             <div class="field">
@@ -175,7 +175,7 @@
             <button type="submit" class="btn-login">Sign In</button>
 
             <div class="login-footer">
-                &copy; {{ date('Y') }} GPIC School Portal
+                &copy; {{ date('Y') }} School Portal
             </div>
         </form>
     </div>
