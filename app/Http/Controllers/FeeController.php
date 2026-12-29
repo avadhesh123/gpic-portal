@@ -58,7 +58,7 @@ class FeeController extends Controller
         $invoice = FeeInvoice::create([
             'student_id' => $request->student_id,
             'academic_session_id' => $sessionId,
-            'invoice_no' => 'INV-' . date('Ymd') . '-' . str_pad(FeeInvoice::count() + 1, 4, '0', STR_PAD_LEFT),
+            'invoice_no' => 'INV-' . date('Ymd') . '-' . str_pad((FeeInvoice::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT),
             'total_amount' => $totalAmount,
             'paid_amount' => 0,
             'due_date' => $request->due_date ?? now()->addDays(30),
@@ -93,7 +93,7 @@ class FeeController extends Controller
             'amount' => $amount,
             'payment_date' => now(),
             'payment_mode' => $request->payment_mode,
-            'receipt_no' => 'REC-' . date('Ymd') . '-' . str_pad(FeePayment::count() + 1, 4, '0', STR_PAD_LEFT),
+            'receipt_no' => 'REC-' . date('Ymd') . '-' . str_pad((FeePayment::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT),
             'received_by' => auth()->id(),
         ]);
 
@@ -154,7 +154,7 @@ class FeeController extends Controller
             $invoice = FeeInvoice::create([
                 'student_id' => $student->id,
                 'academic_session_id' => $sessionId,
-                'invoice_no' => 'INV-' . date('Ymd') . '-' . str_pad(FeeInvoice::count() + 1, 4, '0', STR_PAD_LEFT),
+                'invoice_no' => 'INV-' . date('Ymd') . '-' . str_pad((FeeInvoice::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT),
                 'total_amount' => $totalAmount,
                 'paid_amount' => 0,
                 'due_date' => $request->due_date ?? now()->addDays(30),

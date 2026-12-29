@@ -45,7 +45,7 @@ class FamilyController extends Controller
 
         $family = Family::create([
             'school_id' => session('school_id'),
-            'family_code' => 'FAM-' . str_pad(Family::count() + 1, 4, '0', STR_PAD_LEFT),
+            'family_code' => 'FAM-' . str_pad((Family::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT),
             'father_name' => $request->father_name,
             'mother_name' => $request->mother_name,
             'guardian_phone' => $request->guardian_phone,

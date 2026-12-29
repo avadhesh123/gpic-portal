@@ -38,7 +38,7 @@ class StaffController extends Controller
             'email' => $request->email,
             'address' => $request->address,
             'salary' => $request->salary ?? 0,
-            'employee_id' => 'EMP-' . $schoolId . '-' . str_pad(Staff::where('school_id', $schoolId)->count() + 1, 4, '0', STR_PAD_LEFT),
+            'employee_id' => 'EMP-' . $schoolId . '-' . str_pad((Staff::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT),
             'is_active' => true,
             'joining_date' => $request->joining_date ?? now(),
         ]);
