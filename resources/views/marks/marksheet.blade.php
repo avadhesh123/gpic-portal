@@ -10,8 +10,8 @@
 
 <div class="card" id="marksheet" style="max-width:800px;margin:0 auto">
     <div style="text-align:center;padding:1.5rem 1rem .5rem;border-bottom:3px double #1a365d">
-        @if($school->logo_path)
-        <img src="{{ asset('storage/' . $school->logo_path) }}" style="height:60px;margin-bottom:.5rem" alt="Logo">
+        @if($school->logo)
+        <img src="{{ asset('storage/' . $school->logo) }}" style="height:60px;margin-bottom:.5rem" alt="Logo">
         @endif
         <h2 style="margin:0;color:#1a365d;font-size:1.3rem">{{ $school->name ?? 'School' }}</h2>
         <p style="margin:0;color:#64748b;font-size:.85rem">{{ $school->city ?? '' }}{{ $school->address ? ', ' . $school->address : '' }}</p>

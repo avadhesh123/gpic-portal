@@ -12,8 +12,8 @@
 <div class="card" id="paperView" style="max-width:800px;margin:0 auto">
     {{-- Header --}}
     <div style="text-align:center;padding:1.5rem 1rem;border-bottom:3px double #1a365d">
-        @if($school->logo_path)
-        <img src="{{ asset('storage/' . $school->logo_path) }}" style="height:50px;margin-bottom:.5rem" alt="Logo">
+        @if($school->logo)
+        <img src="{{ asset('storage/' . $school->logo) }}" style="height:50px;margin-bottom:.5rem" alt="Logo">
         @endif
         <h2 style="margin:0;color:#1a365d;font-size:1.2rem">{{ $school->name ?? 'School' }}</h2>
         <p style="margin:0;color:#64748b;font-size:.8rem">{{ $school->city ?? '' }}</p>
