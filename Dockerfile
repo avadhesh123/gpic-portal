@@ -17,7 +17,7 @@ COPY . .
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=vendor /app/composer.lock ./composer.lock
 
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app bootstrap/cache \
     && chmod -R 777 storage bootstrap/cache
 
 RUN chmod +x docker-entrypoint.sh
