@@ -173,6 +173,20 @@
             font-size: .75rem; font-weight: 700;
         }
 
+        .user-dropdown {
+            display: none;
+            position: absolute; top: 100%; right: 0; margin-top: .5rem;
+            background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.15);
+            min-width: 160px; z-index: 1000; overflow: hidden;
+        }
+        .user-dropdown.show { display: block; }
+        .dropdown-logout-btn {
+            width: 100%; padding: .5rem .75rem; background: none; border: none;
+            text-align: left; font-size: .82rem; color: #dc2626; cursor: pointer;
+            display: flex; align-items: center; gap: .4rem;
+        }
+        .dropdown-logout-btn:hover { background: #fef2f2; }
+
         /* ── Main Content ── */
         .main {
             margin-left: var(--sidebar-w);
@@ -459,6 +473,7 @@
                 <i class="fas fa-th-large"></i> Dashboard
             </a>
 
+            @if(!in_array($role, ['student', 'parent']))
             @if(in_array('students', $modules) || in_array('families', $modules))
             <div class="nav-section">Students</div>
             @endif
@@ -478,11 +493,12 @@
                 <i class="fas fa-clipboard-check"></i> Attendance
             </a>
             @endif
+            @endif
 
             @if(in_array('classes', $modules) || in_array('timetable', $modules) || in_array('exams', $modules) || in_array('question_bank', $modules) || in_array('papers', $modules))
             <div class="nav-section">Academics</div>
             @endif
-            @if(in_array('classes', $modules))
+            @if(in_array('classes', $modules) && !in_array($role, ['student', 'parent']))
             <a href="{{ route('classes.index') }}" class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}">
                 <i class="fas fa-chalkboard"></i> Classes & Sections
             </a>
@@ -493,16 +509,19 @@
             </a>
             @endif
             @if(in_array('exams', $modules))
+            @if(!in_array($role, ['student', 'parent']))
             <a href="{{ route('exams.index') }}" class="nav-link {{ request()->routeIs('exams.*') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-list"></i> Exams
             </a>
             <a href="{{ route('marks.index') }}" class="nav-link {{ request()->routeIs('marks.index') ? 'active' : '' }}">
                 <i class="fas fa-edit"></i> Marks Entry
             </a>
+            @endif
             <a href="{{ route('marks.results') }}" class="nav-link {{ request()->routeIs('marks.results') || request()->routeIs('marks.marksheet') ? 'active' : '' }}">
                 <i class="fas fa-trophy"></i> Results
             </a>
             @endif
+            @if(!in_array($role, ['student', 'parent']))
             @if(in_array('question_bank', $modules))
             <a href="{{ route('questions.index') }}" class="nav-link {{ request()->routeIs('questions.*') ? 'active' : '' }}">
                 <i class="fas fa-question-circle"></i> Question Bank
@@ -547,13 +566,6 @@
             </a>
             @endif
 
-            @if(in_array('notices', $modules))
-            <div class="nav-section">Communication</div>
-            <a href="{{ route('notices.index') }}" class="nav-link {{ request()->routeIs('notices.*') ? 'active' : '' }}">
-                <i class="fas fa-bullhorn"></i> Notices
-            </a>
-            @endif
-
             @if(in_array('settings', $modules))
             <div class="nav-section">Settings</div>
             <a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
@@ -567,20 +579,22 @@
                 <i class="fas fa-shield-alt"></i> Permissions
             </a>
             @endif
+            @endif
+
+            @if(in_array('notices', $modules))
+            <div class="nav-section">Communication</div>
+            <a href="{{ route('notices.index') }}" class="nav-link {{ request()->routeIs('notices.*') ? 'active' : '' }}">
+                <i class="fas fa-bullhorn"></i> Notices
+            </a>
+            @endif
         </nav>
 
-        {{-- Logged-in user info + Logout --}}
+        {{-- Logged-in user info (no logout here) --}}
         <div style="padding:.8rem 1.2rem;border-top:1px solid rgba(255,255,255,.15);">
-            <div style="font-size:.75rem;color:rgba(255,255,255,.7);margin-bottom:.4rem;">
+            <div style="font-size:.75rem;color:rgba(255,255,255,.7);">
                 <i class="fas fa-user-circle"></i> {{ auth()->user()->name }}
                 <span style="display:block;font-size:.65rem;color:rgba(255,255,255,.4);margin-top:2px;">{{ ucfirst(auth()->user()->role) }}</span>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" style="width:100%;padding:.45rem;background:rgba(220,38,38,.8);color:#fff;border:none;border-radius:6px;font-size:.75rem;cursor:pointer;">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </button>
-            </form>
         </div>
 
         <div style="padding:.5rem 1.2rem;font-size:.6rem;color:rgba(255,255,255,.35);text-align:center;">
@@ -600,9 +614,22 @@
             <span class="header-session">
                 <i class="fas fa-calendar-alt"></i> {{ session('academic_session', '2026-27') }}
             </span>
-            <div class="header-user">
+            <div class="header-user" style="position:relative;cursor:pointer;" onclick="document.getElementById('userDropdown').classList.toggle('show')">
                 <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
                 <span>{{ auth()->user()->name ?? 'Admin' }}</span>
+                <i class="fas fa-chevron-down" style="font-size:.6rem;margin-left:.3rem;color:#94a3b8"></i>
+                {{-- Dropdown --}}
+                <div id="userDropdown" class="user-dropdown">
+                    <div style="padding:.5rem .75rem;border-bottom:1px solid #e2e8f0;font-size:.75rem;color:#64748b;">
+                        {{ ucfirst(auth()->user()->role) }}
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </header>
@@ -646,6 +673,12 @@
                 setTimeout(function() { toast.style.display = 'none'; }, 300);
             }, 3000);
         }
+
+        // Close user dropdown on click outside
+        document.addEventListener('click', function(e) {
+            var dd = document.getElementById('userDropdown');
+            if (dd && !e.target.closest('.header-user')) dd.classList.remove('show');
+        });
 
         // Close sidebar on resize to desktop
         window.addEventListener('resize', function() {
