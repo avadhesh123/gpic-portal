@@ -18,7 +18,7 @@
             <div class="form-group">
                 <label>Link Students (Siblings)</label>
                 <select name="student_ids[]" class="form-control" multiple style="min-height:120px">
-                    @foreach($students as $s)
+                    @foreach($unlinkedStudents as $s)
                     <option value="{{ $s->id }}">{{ $s->name }} - {{ $s->class->name ?? 'N/A' }} ({{ $s->admission_no }})</option>
                     @endforeach
                 </select>
