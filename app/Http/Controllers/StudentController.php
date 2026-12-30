@@ -62,25 +62,38 @@ class StudentController extends Controller
         $data['school_id'] = $schoolId;
         $data['academic_session_id'] = AcademicSession::where('school_id', $schoolId)->where('is_active', true)->value('id') ?? 1;
         $schoolCode = \App\Models\School::where('id', $schoolId)->value('code') ?? 'SCH';
-        $data['admission_no'] = strtoupper($schoolCode) . '-' . date('Y') . '-' . str_pad((Student::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT);
+
+        // Generate unique admission_no
+        $prefix = strtoupper($schoolCode) . '-' . date('Y') . '-';
+        $lastNo = Student::where('admission_no', 'like', $prefix . '%')->count();
+        do {
+            $lastNo++;
+            $admissionNo = $prefix . str_pad($lastNo, 4, '0', STR_PAD_LEFT);
+        } while (Student::where('admission_no', $admissionNo)->exists());
+
+        $data['admission_no'] = $admissionNo;
         $data['admission_date'] = $data['admission_date'] ?? now();
         $data['status'] = 'active';
 
         // Auto-create user account (admission_no = username & password)
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['admission_no'], // admission_no as login
-            'phone' => $data['phone'] ?? $data['guardian_phone'] ?? null,
-            'password' => Hash::make($data['admission_no']), // admission_no as password
-            'role' => 'student',
-            'school_id' => $schoolId,
-            'is_active' => true,
-        ]);
+        // Skip if user with this email already exists (re-submission)
+        $user = User::where('email', $admissionNo)->first();
+        if (!$user) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $admissionNo,
+                'phone' => $data['phone'] ?? $data['guardian_phone'] ?? null,
+                'password' => Hash::make($admissionNo),
+                'role' => 'student',
+                'school_id' => $schoolId,
+                'is_active' => true,
+            ]);
+        }
 
         $data['user_id'] = $user->id;
         Student::create($data);
 
-        return redirect()->route('students.index')->with('success', "Student added! Login: {$data['admission_no']} / Password: {$data['admission_no']}");
+        return redirect()->route('students.index')->with('success', "Student added! Login: {$admissionNo} / Password: {$admissionNo}");
     }
 
     public function show(Student $student)

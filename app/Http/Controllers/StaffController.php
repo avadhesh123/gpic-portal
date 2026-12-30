@@ -41,15 +41,19 @@ class StaffController extends Controller
         $role = $roleMap[strtolower($request->designation)] ?? 'teacher';
 
         // Auto-create user account (phone = username & password)
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->phone, // phone as login username
-            'phone' => $request->phone,
-            'password' => Hash::make($request->phone), // phone as default password
-            'role' => $role,
-            'school_id' => $schoolId,
-            'is_active' => true,
-        ]);
+        // Skip if user with this phone already exists
+        $user = User::where('email', $request->phone)->first();
+        if (!$user) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->phone,
+                'phone' => $request->phone,
+                'password' => Hash::make($request->phone),
+                'role' => $role,
+                'school_id' => $schoolId,
+                'is_active' => true,
+            ]);
+        }
 
         Staff::create([
             'school_id' => $schoolId,
