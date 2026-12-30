@@ -38,7 +38,7 @@ class FeeController extends Controller
     public function create()
     {
         $schoolId = session('school_id');
-        $students = Student::where('school_id', $schoolId)->where('status', 'active')->orderBy('name')->get();
+        $students = Student::with(['class', 'transportStop'])->where('school_id', $schoolId)->where('status', 'active')->orderBy('name')->get();
         return view('fees.create', compact('students'));
     }
 
@@ -46,26 +46,37 @@ class FeeController extends Controller
     {
         $request->validate([
             'student_id' => 'required|exists:students,id',
-            'items' => 'required|array|min:1',
-            'items.*.name' => 'required|string',
-            'items.*.amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:1',
+            'due_date' => 'required|date',
         ]);
 
-        $totalAmount = collect($request->items)->sum('amount');
         $schoolId = session('school_id');
         $sessionId = AcademicSession::where('school_id', $schoolId)->where('is_active', true)->value('id') ?? 1;
+        $student = Student::findOrFail($request->student_id);
+
+        $items = [['name' => 'Monthly Fee', 'amount' => $request->amount]];
+        $totalAmount = $request->amount;
+
+        // Auto-add transport fee if student has transport assigned
+        if ($student->transport_stop_id) {
+            $stop = TransportStop::find($student->transport_stop_id);
+            if ($stop) {
+                $items[] = ['name' => 'Transport - ' . $stop->stop_name, 'amount' => $stop->monthly_fee];
+                $totalAmount += $stop->monthly_fee;
+            }
+        }
 
         $invoice = FeeInvoice::create([
-            'student_id' => $request->student_id,
+            'student_id' => $student->id,
             'academic_session_id' => $sessionId,
             'invoice_no' => 'INV-' . date('Ymd') . '-' . str_pad((FeeInvoice::max('id') ?? 0) + 1, 4, '0', STR_PAD_LEFT),
             'total_amount' => $totalAmount,
             'paid_amount' => 0,
-            'due_date' => $request->due_date ?? now()->addDays(30),
+            'due_date' => $request->due_date,
             'status' => 'unpaid',
         ]);
 
-        foreach ($request->items as $item) {
+        foreach ($items as $item) {
             DB::table('fee_invoice_items')->insert([
                 'fee_invoice_id' => $invoice->id,
                 'fee_type' => $item['name'],
@@ -74,7 +85,7 @@ class FeeController extends Controller
             ]);
         }
 
-        return redirect()->route('fees.index')->with('success', 'Fee invoice created!');
+        return redirect()->route('fees.index')->with('success', "Invoice created for {$student->name} — ₹" . number_format($totalAmount) . (count($items) > 1 ? ' (incl. transport)' : '') . '!');
     }
 
     public function collectPayment(Request $request, FeeInvoice $invoice)
@@ -117,10 +128,8 @@ class FeeController extends Controller
         $request->validate([
             'class_id' => 'required|exists:classes,id',
             'section_id' => 'nullable|exists:sections,id',
-            'fee_type' => 'required|string',
             'amount' => 'required|numeric|min:1',
             'due_date' => 'required|date',
-            'include_transport' => 'nullable|boolean',
         ]);
 
         $schoolId = session('school_id');
@@ -145,10 +154,10 @@ class FeeController extends Controller
 
         foreach ($students as $student) {
             $totalAmount = $baseTotal;
-            $items = [['name' => $request->fee_type, 'amount' => $request->amount]];
+            $items = [['name' => 'Monthly Fee', 'amount' => $request->amount]];
 
-            // Add transport fee if applicable
-            if ($request->include_transport && $student->transport_stop_id) {
+            // Auto-add transport fee if student has transport assigned
+            if ($student->transport_stop_id) {
                 $stop = TransportStop::find($student->transport_stop_id);
                 if ($stop) {
                     $items[] = ['name' => 'Transport - ' . $stop->stop_name, 'amount' => $stop->monthly_fee];

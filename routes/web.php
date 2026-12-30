@@ -13,25 +13,12 @@ use App\Http\Controllers\TransportController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\ExamController;
+use App\Http\Controllers\MarksController;
+use App\Http\Controllers\TimetableController;
+use App\Http\Controllers\QuestionBankController;
+use App\Http\Controllers\PaperController;
 use Illuminate\Support\Facades\Route;
-
-// Debug route — remove after testing
-Route::get('/debug-school', function () {
-    if (!auth()->check()) return response()->json(['error' => 'not logged in']);
-    $user = auth()->user();
-    $school = $user->school_id ? \App\Models\School::find($user->school_id) : null;
-    return response()->json([
-        'user' => ['id' => $user->id, 'name' => $user->name, 'school_id' => $user->school_id, 'role' => $user->role],
-        'session_school_id' => session('school_id'),
-        'school' => $school ? $school->name : null,
-        'columns' => [
-            'staff_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('staff', 'school_id'),
-            'classes_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('classes', 'school_id'),
-            'notices_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('notices', 'school_id'),
-            'attendances_has_school_id' => \Illuminate\Support\Facades\Schema::hasColumn('attendances', 'school_id'),
-        ],
-    ]);
-})->middleware('auth');
 
 // Auth
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -92,6 +79,39 @@ Route::middleware('auth')->group(function () {
     // Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    // Exams
+    Route::resource('exams', ExamController::class);
+    Route::get('/exams/{exam}/schedule/add', [ExamController::class, 'addSchedule'])->name('exams.schedule.add');
+    Route::post('/exams/{exam}/schedule', [ExamController::class, 'storeSchedule'])->name('exams.schedule.store');
+    Route::delete('/schedule/{schedule}', [ExamController::class, 'deleteSchedule'])->name('exams.schedule.delete');
+
+    // Marks
+    Route::get('/marks', [MarksController::class, 'index'])->name('marks.index');
+    Route::post('/marks', [MarksController::class, 'store'])->name('marks.store');
+    Route::get('/marks/results', [MarksController::class, 'results'])->name('marks.results');
+    Route::get('/marks/calculate/{exam}', [MarksController::class, 'calculateResults'])->name('marks.calculate');
+    Route::get('/marks/marksheet/{exam}/{student}', [MarksController::class, 'marksheet'])->name('marks.marksheet');
+
+    // Timetable
+    Route::get('/timetable', [TimetableController::class, 'index'])->name('timetable.index');
+    Route::get('/timetable/create', [TimetableController::class, 'create'])->name('timetable.create');
+    Route::post('/timetable', [TimetableController::class, 'store'])->name('timetable.store');
+    Route::delete('/timetable', [TimetableController::class, 'destroy'])->name('timetable.destroy');
+    Route::post('/timetable/copy', [TimetableController::class, 'copy'])->name('timetable.copy');
+
+    // Question Bank
+    Route::resource('questions', QuestionBankController::class);
+    Route::get('/questions-import', [QuestionBankController::class, 'importForm'])->name('questions.import');
+    Route::post('/questions-import', [QuestionBankController::class, 'import'])->name('questions.import.store');
+
+    // Papers (admin only creates)
+    Route::get('/papers', [PaperController::class, 'index'])->name('papers.index');
+    Route::get('/papers/create', [PaperController::class, 'create'])->name('papers.create');
+    Route::post('/papers', [PaperController::class, 'store'])->name('papers.store');
+    Route::post('/papers/auto', [PaperController::class, 'autoGenerate'])->name('papers.auto');
+    Route::get('/papers/{paper}', [PaperController::class, 'show'])->name('papers.show');
+    Route::delete('/papers/{paper}', [PaperController::class, 'destroy'])->name('papers.destroy');
 
     // Permissions (super_admin + admin)
     Route::middleware('role:super_admin,admin')->group(function () {

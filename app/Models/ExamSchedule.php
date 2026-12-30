@@ -4,8 +4,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ExamSchedule extends Model
 {
-    protected $fillable = ['exam_id','class_id','subject_id','exam_date','start_time','end_time','full_marks','pass_marks'];
+    protected $fillable = ['exam_id','class_id','section_id','subject','exam_date','start_time','end_time','total_marks','passing_marks','room'];
     protected function casts(): array { return ['exam_date' => 'date']; }
+
     public function exam() { return $this->belongsTo(Exam::class); }
-    public function subject() { return $this->belongsTo(Subject::class); }
+    public function class_() { return $this->belongsTo(ClassModel::class, 'class_id'); }
+    public function marks() { return $this->hasMany(ExamMark::class); }
 }

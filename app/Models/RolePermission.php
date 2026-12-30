@@ -35,7 +35,10 @@ class RolePermission extends Model
             'notices'           => 'Notices',
             'settings'          => 'School Settings',
             'academic_sessions' => 'Academic Sessions',
-            'exams'             => 'Exams',
+            'exams'             => 'Exams & Results',
+            'timetable'         => 'Timetable',
+            'question_bank'     => 'Question Bank',
+            'papers'            => 'Question Papers',
         ];
     }
 

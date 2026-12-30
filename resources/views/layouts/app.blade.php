@@ -479,10 +479,38 @@
             </a>
             @endif
 
-            @if(in_array('classes', $modules))
+            @if(in_array('classes', $modules) || in_array('timetable', $modules) || in_array('exams', $modules) || in_array('question_bank', $modules) || in_array('papers', $modules))
             <div class="nav-section">Academics</div>
+            @endif
+            @if(in_array('classes', $modules))
             <a href="{{ route('classes.index') }}" class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}">
                 <i class="fas fa-chalkboard"></i> Classes & Sections
+            </a>
+            @endif
+            @if(in_array('timetable', $modules))
+            <a href="{{ route('timetable.index') }}" class="nav-link {{ request()->routeIs('timetable.*') ? 'active' : '' }}">
+                <i class="fas fa-calendar-alt"></i> Timetable
+            </a>
+            @endif
+            @if(in_array('exams', $modules))
+            <a href="{{ route('exams.index') }}" class="nav-link {{ request()->routeIs('exams.*') ? 'active' : '' }}">
+                <i class="fas fa-clipboard-list"></i> Exams
+            </a>
+            <a href="{{ route('marks.index') }}" class="nav-link {{ request()->routeIs('marks.index') ? 'active' : '' }}">
+                <i class="fas fa-edit"></i> Marks Entry
+            </a>
+            <a href="{{ route('marks.results') }}" class="nav-link {{ request()->routeIs('marks.results') || request()->routeIs('marks.marksheet') ? 'active' : '' }}">
+                <i class="fas fa-trophy"></i> Results
+            </a>
+            @endif
+            @if(in_array('question_bank', $modules))
+            <a href="{{ route('questions.index') }}" class="nav-link {{ request()->routeIs('questions.*') ? 'active' : '' }}">
+                <i class="fas fa-question-circle"></i> Question Bank
+            </a>
+            @endif
+            @if(in_array('papers', $modules))
+            <a href="{{ route('papers.index') }}" class="nav-link {{ request()->routeIs('papers.*') ? 'active' : '' }}">
+                <i class="fas fa-file-alt"></i> Papers
             </a>
             @endif
 
