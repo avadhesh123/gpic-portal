@@ -3,6 +3,12 @@
 @section('page-title', 'Fee Collection')
 
 @section('content')
+@if(session('success'))
+<div style="background:#dcfce7;color:#166534;padding:.75rem 1rem;border-radius:.5rem;margin-bottom:1rem"><i class="fas fa-check-circle"></i> {{ session('success') }}</div>
+@endif
+@if(session('error'))
+<div style="background:#fef2f2;color:#991b1b;padding:.75rem 1rem;border-radius:.5rem;margin-bottom:1rem"><i class="fas fa-exclamation-circle"></i> {{ session('error') }}</div>
+@endif
 <div class="grid-kpi" style="margin-bottom:1rem">
     <div class="kpi-card red">
         <div class="kpi-label">Total Due</div>

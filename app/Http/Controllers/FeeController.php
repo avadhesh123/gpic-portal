@@ -117,9 +117,9 @@ class FeeController extends Controller
         $request->validate([
             'class_id' => 'required|exists:classes,id',
             'section_id' => 'nullable|exists:sections,id',
-            'items' => 'required|array|min:1',
-            'items.*.name' => 'required|string',
-            'items.*.amount' => 'required|numeric|min:0',
+            'fee_type' => 'required|string',
+            'amount' => 'required|numeric|min:1',
+            'due_date' => 'required|date',
             'include_transport' => 'nullable|boolean',
         ]);
 
@@ -135,12 +135,17 @@ class FeeController extends Controller
         }
 
         $students = $query->get();
-        $baseTotal = collect($request->items)->sum('amount');
+
+        if ($students->isEmpty()) {
+            return redirect()->back()->with('error', 'No active students found in this class/section.');
+        }
+
+        $baseTotal = $request->amount;
         $count = 0;
 
         foreach ($students as $student) {
             $totalAmount = $baseTotal;
-            $items = $request->items;
+            $items = [['name' => $request->fee_type, 'amount' => $request->amount]];
 
             // Add transport fee if applicable
             if ($request->include_transport && $student->transport_stop_id) {
