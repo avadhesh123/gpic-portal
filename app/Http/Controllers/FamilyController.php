@@ -61,7 +61,13 @@ class FamilyController extends Controller
     public function show(Family $family)
     {
         $family->load(['students.class', 'students.section', 'students.feeInvoices']);
-        return view('families.show', compact('family'));
+        $schoolId = session('school_id');
+        $unlinkedStudents = Student::where('school_id', $schoolId)
+            ->whereNull('family_id')
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get();
+        return view('families.show', compact('family', 'unlinkedStudents'));
     }
 
     public function linkStudent(Request $request, Family $family)

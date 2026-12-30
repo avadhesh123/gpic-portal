@@ -10,7 +10,11 @@ class SettingsController extends Controller
 {
     public function index()
     {
-        $settings = DB::table('settings')->pluck('value', 'key')->toArray();
+        try {
+            $settings = DB::table('settings')->pluck('value', 'key')->toArray();
+        } catch (\Exception $e) {
+            $settings = [];
+        }
         $school = School::find(session('school_id'));
         return view('settings.index', compact('settings', 'school'));
     }

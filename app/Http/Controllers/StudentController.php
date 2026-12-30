@@ -166,7 +166,9 @@ class StudentController extends Controller
     // ── CSV UPLOAD ──
     public function showImport()
     {
-        return view('students.import');
+        $schoolId = session('school_id');
+        $classes = ClassModel::where('school_id', $schoolId)->orderBy('sort_order')->get();
+        return view('students.import', compact('classes'));
     }
 
     public function importCsv(Request $request)
