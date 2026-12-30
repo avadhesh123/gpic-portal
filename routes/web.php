@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/papers', [PaperController::class, 'store'])->name('papers.store');
     Route::post('/papers/auto', [PaperController::class, 'autoGenerate'])->name('papers.auto');
     Route::get('/papers/{paper}', [PaperController::class, 'show'])->name('papers.show');
+    Route::get('/papers/{paper}/download', [PaperController::class, 'download'])->name('papers.download');
     Route::delete('/papers/{paper}', [PaperController::class, 'destroy'])->name('papers.destroy');
 
     // Permissions (super_admin + admin)

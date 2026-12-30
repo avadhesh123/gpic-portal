@@ -6,6 +6,8 @@
 <div style="text-align:right;margin-bottom:1rem">
     <button onclick="window.print()" class="btn btn-primary btn-sm"><i class="fas fa-print"></i> Print Paper</button>
     <button onclick="document.getElementById('answerKey').style.display='block'; window.print();" class="btn btn-outline btn-sm"><i class="fas fa-key"></i> Print with Answer Key</button>
+    <a href="{{ route('papers.download', $paper) }}" class="btn btn-sm" style="background:#2563eb;color:#fff"><i class="fas fa-file-word"></i> Download Word</a>
+    <a href="{{ route('papers.download', [$paper, 'answer_key' => 1]) }}" class="btn btn-outline btn-sm"><i class="fas fa-file-word"></i> Word + Answer Key</a>
     <a href="{{ route('papers.index') }}" class="btn btn-outline btn-sm">← Back</a>
 </div>
 
