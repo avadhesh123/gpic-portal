@@ -169,8 +169,27 @@ class MarksController extends Controller
     public function results(Request $request)
     {
         $schoolId = session('school_id');
+        $user = auth()->user();
+        $role = $user->role;
+        $isStudent = in_array($role, ['student', 'parent']);
+
         $exams = Exam::where('school_id', $schoolId)->orderByDesc('created_at')->get();
-        $classes = ClassModel::where('school_id', $schoolId)->orderBy('sort_order')->get();
+
+        // Students see only their own class
+        if ($isStudent) {
+            $student = Student::where('school_id', $schoolId)
+                ->where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id)
+                      ->orWhere('admission_no', $user->email)
+                      ->orWhere('phone', $user->email);
+                })->first();
+
+            $classes = $student
+                ? ClassModel::where('id', $student->class_id)->get()
+                : collect();
+        } else {
+            $classes = ClassModel::where('school_id', $schoolId)->orderBy('sort_order')->get();
+        }
 
         $results = collect();
         $exam = null;
@@ -181,7 +200,16 @@ class MarksController extends Controller
 
             $query = ExamResult::where('exam_id', $exam->id)->with('student.class');
 
-            if ($request->filled('class_id')) {
+            // Students see only their own result
+            if ($isStudent && $student) {
+                $studentIds = [$student->id];
+                // Include siblings for parent
+                if ($role === 'parent' && $student->family_id) {
+                    $studentIds = Student::where('family_id', $student->family_id)
+                        ->where('school_id', $schoolId)->pluck('id')->toArray();
+                }
+                $query->whereIn('student_id', $studentIds);
+            } elseif ($request->filled('class_id')) {
                 $query->whereHas('student', fn($q) => $q->where('class_id', $request->class_id));
             }
 
@@ -196,6 +224,24 @@ class MarksController extends Controller
     {
         $schoolId = session('school_id');
         if ($exam->school_id != $schoolId) abort(403);
+
+        // Students/parents can only view their own (or sibling) marksheet
+        $user = auth()->user();
+        if (in_array($user->role, ['student', 'parent'])) {
+            $myStudent = Student::where('school_id', $schoolId)
+                ->where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id)
+                      ->orWhere('admission_no', $user->email)
+                      ->orWhere('phone', $user->email);
+                })->first();
+
+            $allowedIds = $myStudent ? [$myStudent->id] : [];
+            if ($myStudent && $user->role === 'parent' && $myStudent->family_id) {
+                $allowedIds = Student::where('family_id', $myStudent->family_id)
+                    ->where('school_id', $schoolId)->pluck('id')->toArray();
+            }
+            if (!in_array($student->id, $allowedIds)) abort(403);
+        }
 
         $schedules = ExamSchedule::where('exam_id', $exam->id)
             ->where('class_id', $student->class_id)

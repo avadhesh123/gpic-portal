@@ -18,7 +18,9 @@
             <div class="form-group" style="margin:0;flex:1;min-width:130px">
                 <label style="font-size:.8rem">Class (filter)</label>
                 <select name="class_id" class="form-control" onchange="this.form.submit()">
+                    @if(!in_array(auth()->user()->role, ['student', 'parent']))
                     <option value="">All Classes</option>
+                    @endif
                     @foreach($classes as $c)
                     <option value="{{ $c->id }}" {{ request('class_id') == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
                     @endforeach
@@ -75,12 +77,14 @@
     </div>
 </div>
 
+@if(!in_array(auth()->user()->role, ['student', 'parent']))
 <div class="grid-kpi" style="margin-top:1rem">
     <div class="kpi-card green"><div class="kpi-label">Pass</div><div class="kpi-value">{{ $results->where('result','pass')->count() }}</div></div>
     <div class="kpi-card red"><div class="kpi-label">Fail</div><div class="kpi-value">{{ $results->where('result','fail')->count() }}</div></div>
     <div class="kpi-card"><div class="kpi-label">Avg %</div><div class="kpi-value">{{ round($results->avg('percentage'), 1) }}%</div></div>
     <div class="kpi-card"><div class="kpi-label">Topper</div><div class="kpi-value">{{ $results->first()?->student?->name ?? '-' }}</div></div>
 </div>
+@endif
 @elseif(request('exam_id'))
 <div class="card" style="text-align:center;padding:2rem">
     <p style="color:#64748b">No results calculated yet. Enter marks first, then click "Calculate Results".</p>

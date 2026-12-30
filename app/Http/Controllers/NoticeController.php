@@ -9,7 +9,16 @@ class NoticeController extends Controller
     public function index()
     {
         $schoolId = session('school_id');
-        $notices = Notice::where('school_id', $schoolId)->orderByDesc('published_at')->paginate(20);
+        $role = auth()->user()->role;
+
+        $query = Notice::where('school_id', $schoolId);
+
+        // Students/parents see only notices targeted to them
+        if (in_array($role, ['student', 'parent'])) {
+            $query->whereIn('target', ['all', 'student', 'parent', $role]);
+        }
+
+        $notices = $query->orderByDesc('published_at')->paginate(20);
         return view('notices.index', compact('notices'));
     }
 

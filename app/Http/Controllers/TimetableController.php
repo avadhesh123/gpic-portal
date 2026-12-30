@@ -13,8 +13,31 @@ class TimetableController extends Controller
     public function index(Request $request)
     {
         $schoolId = session('school_id');
-        $classes = ClassModel::where('school_id', $schoolId)->orderBy('sort_order')->get();
-        $teachers = Staff::where('school_id', $schoolId)->orderBy('name')->get();
+        $user = auth()->user();
+        $role = $user->role;
+
+        // Students/parents see only their own class
+        if (in_array($role, ['student', 'parent'])) {
+            $student = \App\Models\Student::where('school_id', $schoolId)
+                ->where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id)
+                      ->orWhere('admission_no', $user->email)
+                      ->orWhere('phone', $user->email);
+                })->first();
+
+            $classes = $student
+                ? ClassModel::where('id', $student->class_id)->get()
+                : collect();
+            $teachers = collect();
+
+            // Auto-select class for student
+            if ($student && !$request->filled('class_id')) {
+                return redirect()->route('timetable.index', ['class_id' => $student->class_id]);
+            }
+        } else {
+            $classes = ClassModel::where('school_id', $schoolId)->orderBy('sort_order')->get();
+            $teachers = Staff::where('school_id', $schoolId)->orderBy('name')->get();
+        }
 
         $timetable = collect();
         $periods = [];
