@@ -22,7 +22,7 @@
                 </div>
                 <div class="form-group"><label>DOB</label><input type="date" name="dob" class="form-control" value="{{ $student->dob ? $student->dob->format('Y-m-d') : '' }}"></div>
                 <div class="form-group"><label>Phone</label><input type="text" name="phone" class="form-control" value="{{ $student->phone }}"></div>
-                <div class="form-group"><label>Guardian Phone</label><input type="text" name="guardian_phone" class="form-control" value="{{ $student->guardian_phone }}"></div>
+                <div class="form-group"><label>Guardian Phone *</label><input type="text" name="guardian_phone" class="form-control" required value="{{ $student->guardian_phone }}"></div>
                 <div class="form-group"><label>Aadhar</label><input type="text" name="aadhar" class="form-control" value="{{ $student->aadhar }}"></div>
                 <div class="form-group">
                     <label>Class *</label>

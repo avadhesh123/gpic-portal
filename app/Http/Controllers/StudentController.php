@@ -51,6 +51,7 @@ class StudentController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'father_name' => 'required|string|max:255',
+            'guardian_phone' => 'required|string|max:15',
             'gender' => 'required',
             'class_id' => 'required|exists:classes,id',
             'section_id' => 'required|exists:sections,id',

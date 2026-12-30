@@ -39,8 +39,8 @@
                     <input type="text" name="phone" class="form-control" value="{{ old('phone') }}">
                 </div>
                 <div class="form-group">
-                    <label>Guardian Phone</label>
-                    <input type="text" name="guardian_phone" class="form-control" value="{{ old('guardian_phone') }}">
+                    <label>Guardian Phone *</label>
+                    <input type="text" name="guardian_phone" class="form-control" required value="{{ old('guardian_phone') }}">
                 </div>
                 <div class="form-group">
                     <label>Aadhar No</label>
