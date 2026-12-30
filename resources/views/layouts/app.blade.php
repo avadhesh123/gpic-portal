@@ -449,80 +449,94 @@
             </div>
         </div>
 
-        @php $role = auth()->user()->role; @endphp
+        @php
+            $role = auth()->user()->role;
+            $modules = $viewableModules ?? [];
+        @endphp
         <nav class="sidebar-nav">
             <div class="nav-section">Main</div>
             <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <i class="fas fa-th-large"></i> Dashboard
             </a>
 
-            @if(in_array($role, ['admin','manager','teacher']))
+            @if(in_array('students', $modules) || in_array('families', $modules))
             <div class="nav-section">Students</div>
+            @endif
+            @if(in_array('students', $modules))
             <a href="{{ route('students.index') }}" class="nav-link {{ request()->routeIs('students.*') ? 'active' : '' }}">
                 <i class="fas fa-user-graduate"></i> Students
             </a>
+            @endif
+            @if(in_array('families', $modules))
             <a href="{{ route('families.index') }}" class="nav-link {{ request()->routeIs('families.*') ? 'active' : '' }}">
                 <i class="fas fa-users-cog"></i> Families / Siblings
             </a>
             @endif
 
-            @if(in_array($role, ['admin','manager','teacher']))
+            @if(in_array('attendance', $modules))
             <a href="{{ route('attendance.index') }}" class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-check"></i> Attendance
             </a>
             @endif
 
-            @if(in_array($role, ['admin','manager']))
+            @if(in_array('classes', $modules))
             <div class="nav-section">Academics</div>
             <a href="{{ route('classes.index') }}" class="nav-link {{ request()->routeIs('classes.*') ? 'active' : '' }}">
                 <i class="fas fa-chalkboard"></i> Classes & Sections
             </a>
             @endif
 
-            @if(in_array($role, ['admin','manager','accountant']))
+            @if(in_array('fees', $modules) || in_array('fee_bulk', $modules) || in_array('fee_dues', $modules))
             <div class="nav-section">Finance</div>
-            <a href="{{ route('fees.index') }}" class="nav-link {{ request()->routeIs('fees.index') ? 'active' : '' }}">
+            @endif
+            @if(in_array('fees', $modules))
+            <a href="{{ route('fees.index') }}" class="nav-link {{ request()->routeIs('fees.index') || request()->routeIs('fees.create') ? 'active' : '' }}">
                 <i class="fas fa-rupee-sign"></i> Fee Collection
             </a>
+            @endif
+            @if(in_array('fee_bulk', $modules))
             <a href="{{ route('fees.bulk') }}" class="nav-link {{ request()->routeIs('fees.bulk*') ? 'active' : '' }}">
                 <i class="fas fa-file-invoice"></i> Bulk Invoice
             </a>
+            @endif
+            @if(in_array('fee_dues', $modules))
             <a href="{{ route('fees.dues') }}" class="nav-link {{ request()->routeIs('fees.dues') ? 'active' : '' }}">
                 <i class="fas fa-exclamation-triangle"></i> Dues Report
             </a>
             @endif
 
-            @if(in_array($role, ['admin','manager']))
+            @if(in_array('transport', $modules))
             <div class="nav-section">Transport</div>
             <a href="{{ route('transport.index') }}" class="nav-link {{ request()->routeIs('transport.*') ? 'active' : '' }}">
                 <i class="fas fa-bus"></i> Transport Routes
             </a>
             @endif
 
-            @if(in_array($role, ['admin']))
+            @if(in_array('staff', $modules))
             <div class="nav-section">Staff</div>
             <a href="{{ route('staff.index') }}" class="nav-link {{ request()->routeIs('staff.*') ? 'active' : '' }}">
                 <i class="fas fa-users"></i> Staff Directory
             </a>
             @endif
 
+            @if(in_array('notices', $modules))
             <div class="nav-section">Communication</div>
             <a href="{{ route('notices.index') }}" class="nav-link {{ request()->routeIs('notices.*') ? 'active' : '' }}">
                 <i class="fas fa-bullhorn"></i> Notices
             </a>
+            @endif
 
-            @if(in_array($role, ['admin']))
+            @if(in_array('settings', $modules))
             <div class="nav-section">Settings</div>
             <a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                 <i class="fas fa-cogs"></i> Settings
             </a>
             @endif
 
-            {{-- Student/Parent: show their own info --}}
-            @if($role === 'student')
-            <div class="nav-section">My Info</div>
-            <a href="{{ route('fees.index') }}" class="nav-link {{ request()->routeIs('fees.*') ? 'active' : '' }}">
-                <i class="fas fa-rupee-sign"></i> My Fees
+            {{-- Permissions link (admin + super_admin) --}}
+            @if(in_array($role, ['admin', 'super_admin']))
+            <a href="{{ route('permissions.index') }}" class="nav-link {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
+                <i class="fas fa-shield-alt"></i> Permissions
             </a>
             @endif
         </nav>

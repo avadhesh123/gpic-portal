@@ -12,6 +12,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\PermissionController;
 use Illuminate\Support\Facades\Route;
 
 // Debug route — remove after testing
@@ -91,6 +92,13 @@ Route::middleware('auth')->group(function () {
     // Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    // Permissions (super_admin + admin)
+    Route::middleware('role:super_admin,admin')->group(function () {
+        Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
+        Route::put('/permissions', [PermissionController::class, 'update'])->name('permissions.update');
+        Route::get('/permissions/reset', [PermissionController::class, 'reset'])->name('permissions.reset');
+    });
 
     // ── Super Admin Panel ──
     Route::middleware('role:super_admin')->prefix('superadmin')->name('superadmin.')->group(function () {

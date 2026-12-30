@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'school' => \App\Http\Middleware\SchoolScope::class,
+            'permission' => \App\Http\Middleware\CheckPermission::class,
         ]);
         $middleware->appendToGroup('web', [
             \App\Http\Middleware\SchoolScope::class,
