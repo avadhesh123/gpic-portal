@@ -589,17 +589,6 @@
             @endif
         </nav>
 
-        {{-- Logged-in user info (no logout here) --}}
-        <div style="padding:.8rem 1.2rem;border-top:1px solid rgba(255,255,255,.15);">
-            <div style="font-size:.75rem;color:rgba(255,255,255,.7);">
-                <i class="fas fa-user-circle"></i> {{ auth()->user()->name }}
-                <span style="display:block;font-size:.65rem;color:rgba(255,255,255,.4);margin-top:2px;">{{ ucfirst(auth()->user()->role) }}</span>
-            </div>
-        </div>
-
-        <div style="padding:.5rem 1.2rem;font-size:.6rem;color:rgba(255,255,255,.35);text-align:center;">
-            {{ optional($currentSchool)->name ?? 'School' }} Portal v1.0
-        </div>
     </aside>
 
     <!-- Header -->
