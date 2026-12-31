@@ -18,6 +18,8 @@ use App\Http\Controllers\MarksController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\QuestionBankController;
 use App\Http\Controllers\PaperController;
+use App\Http\Controllers\SchoolLandingController;
+use App\Http\Controllers\WhatsappController;
 use Illuminate\Support\Facades\Route;
 
 // Auth
@@ -159,4 +161,48 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::post('/schools/{school}/suspend', [SuperAdminController::class, 'suspendSchool'])->name('schools.suspend');
     Route::post('/schools/{school}/payment', [SuperAdminController::class, 'recordPayment'])->name('schools.payment');
     Route::get('/payments', [SuperAdminController::class, 'payments'])->name('payments');
+});
+
+// ═══════════════════════════════════════════
+// SCHOOL LANDING PAGE (public)
+// ═══════════════════════════════════════════
+Route::get('/s/{code}', [SchoolLandingController::class, 'show'])->name('school.landing');
+Route::post('/s/{code}/enquiry', [SchoolLandingController::class, 'enquiry'])->name('school.enquiry');
+
+// Landing page settings (admin)
+Route::middleware(['auth', 'role:super_admin,admin'])->group(function () {
+    Route::get('/school/landing-settings', [SchoolLandingController::class, 'settings'])->name('school.landing.settings');
+    Route::post('/school/landing-settings', [SchoolLandingController::class, 'saveSettings'])->name('school.landing.save');
+});
+
+// ═══════════════════════════════════════════
+// WHATSAPP INTEGRATION
+// ═══════════════════════════════════════════
+Route::middleware(['auth'])->group(function () {
+    // Settings (admin only)
+    Route::middleware('role:super_admin,admin')->group(function () {
+        Route::get('/whatsapp/settings', [WhatsappController::class, 'settings'])->name('whatsapp.settings');
+        Route::post('/whatsapp/settings', [WhatsappController::class, 'saveSettings'])->name('whatsapp.save-settings');
+        Route::post('/whatsapp/test-api', [WhatsappController::class, 'testApi'])->name('whatsapp.test-api');
+    });
+
+    // Send actions (admin + teacher)
+    Route::middleware('role:super_admin,admin,teacher')->group(function () {
+        Route::post('/whatsapp/send-fee-reminder', [WhatsappController::class, 'sendFeeReminder'])->name('whatsapp.send-fee-reminder');
+        Route::post('/whatsapp/send-notice', [WhatsappController::class, 'sendNotice'])->name('whatsapp.send-notice');
+        Route::post('/whatsapp/send-due-reminder', [WhatsappController::class, 'sendDueReminder'])->name('whatsapp.send-due-reminder');
+    });
+
+    // Log wa.me click
+    Route::post('/whatsapp/log-wame', function (\Illuminate\Http\Request $request) {
+        \App\Models\WhatsappLog::create([
+            'school_id' => session('school_id'),
+            'type' => $request->input('type', 'general'),
+            'recipient_phone' => $request->input('phone', ''),
+            'recipient_name' => $request->input('name', ''),
+            'method' => 'wame',
+            'status' => 'sent',
+        ]);
+        return response()->json(['ok' => true]);
+    })->name('whatsapp.log-wame');
 });
