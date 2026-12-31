@@ -162,7 +162,7 @@
             @if($school->code)<span><i class="bi bi-hash"></i> {{ $school->code }}</span>@endif
         </div>
         <div class="hero-actions">
-            <a href="{{ route('auth.login') }}?school={{ $school->code }}" class="btn-hero btn-hero-primary"><i class="bi bi-box-arrow-in-right"></i> Login to Portal</a>
+            <a href="/login?school={{ $school->code }}" class="btn-hero btn-hero-primary"><i class="bi bi-box-arrow-in-right"></i> Login to Portal</a>
             <a href="#enquiry" class="btn-hero btn-hero-outline"><i class="bi bi-pencil-square"></i> Admission Enquiry</a>
         </div>
     </div>
