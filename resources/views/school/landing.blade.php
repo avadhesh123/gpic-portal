@@ -140,7 +140,7 @@
             <a href="#notices">Notices</a>
             <a href="#contact">Contact</a>
             <a href="#enquiry">Admission</a>
-            <a href="{{ route('auth.login') }}?school={{ $school->code }}" class="btn-login"><i class="bi bi-box-arrow-in-right"></i> Login to Portal</a>
+            <a href="/login?school={{ $school->code }}" class="btn-login"><i class="bi bi-box-arrow-in-right"></i> Login to Portal</a>
         </div>
     </div>
 </nav>
