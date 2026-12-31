@@ -46,8 +46,14 @@
                 <span class="sa-badge sa-badge-red">Suspended</span>
                 @endif
             </td>
-            <td>
+            <td style="display:flex;gap:.4rem">
                 <a href="{{ route('superadmin.schools.show', $s) }}" class="sa-btn sa-btn-outline"><i class="fas fa-eye"></i> View</a>
+                @if($s->is_active)
+                <form method="POST" action="{{ route('superadmin.schools.impersonate', $s) }}" style="display:inline">
+                    @csrf
+                    <button class="sa-btn" style="background:#059669;color:#fff;border:none;cursor:pointer"><i class="fas fa-sign-in-alt"></i> Login</button>
+                </form>
+                @endif
             </td>
         </tr>
         @empty

@@ -11,7 +11,7 @@ class ClassController extends Controller
     public function index()
     {
         $schoolId = session('school_id');
-        $classes = ClassModel::with(['sections', 'subjects'])
+        $classes = ClassModel::with(['sections.students', 'subjects'])
             ->where('school_id', $schoolId)
             ->withCount(['students' => fn($q) => $q->where('school_id', $schoolId)])
             ->orderBy('sort_order')->get();
@@ -23,13 +23,15 @@ class ClassController extends Controller
         $request->validate(['name' => 'required|string|max:50']);
         $schoolId = session('school_id');
         $maxSort = ClassModel::where('school_id', $schoolId)->max('sort_order') ?? 0;
-        ClassModel::create([
+        $class = ClassModel::create([
             'school_id' => $schoolId,
             'name' => $request->name,
             'numeric_name' => $request->numeric_name ?? 0,
             'sort_order' => $maxSort + 1,
         ]);
-        return redirect()->route('classes.index')->with('success', 'Class added!');
+        // Create default section A
+        Section::create(['class_id' => $class->id, 'name' => 'A']);
+        return redirect()->route('classes.index')->with('success', 'Class added with default section A!');
     }
 
     public function addSection(Request $request, ClassModel $classModel)
@@ -37,6 +39,25 @@ class ClassController extends Controller
         $request->validate(['name' => 'required|string|max:10']);
         Section::create(['class_id' => $classModel->id, 'name' => $request->name]);
         return redirect()->route('classes.index')->with('success', 'Section added!');
+    }
+
+    public function deleteSection(Section $section)
+    {
+        // Check if it's the only section (default) — cannot delete
+        $totalSections = Section::where('class_id', $section->class_id)->count();
+        if ($totalSections <= 1) {
+            return back()->with('error', 'Cannot delete the default section. Each class must have at least one section.');
+        }
+
+        // Check if section has students
+        $studentCount = $section->students()->count();
+        if ($studentCount > 0) {
+            return back()->with('error', "Cannot delete section {$section->name} — it has {$studentCount} student(s). Move them first.");
+        }
+
+        $name = $section->name;
+        $section->delete();
+        return back()->with('success', "Section {$name} deleted.");
     }
 
     public function destroy(ClassModel $classModel)

@@ -20,6 +20,9 @@ use App\Http\Controllers\QuestionBankController;
 use App\Http\Controllers\PaperController;
 use App\Http\Controllers\SchoolLandingController;
 use App\Http\Controllers\WhatsappController;
+use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PromotionController;
+use App\Http\Controllers\StaffAttendanceController;
 use Illuminate\Support\Facades\Route;
 
 // Auth
@@ -38,15 +41,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/transport-stops/{routeId}', [TransportController::class, 'getStops'])->name('api.transportStops');
 
     // ── Student/Parent can view these (read-only) ──
-    // Timetable (view only)
     Route::get('/timetable', [TimetableController::class, 'index'])->name('timetable.index');
-
-    // Results & Marksheet (view only)
     Route::get('/marks/results', [MarksController::class, 'results'])->name('marks.results');
     Route::get('/marks/marksheet/{exam}/{student}', [MarksController::class, 'marksheet'])->name('marks.marksheet');
-
-    // Notices (view only)
     Route::get('/notices', [NoticeController::class, 'index'])->name('notices.index');
+
+    // Change own password (all users)
+    Route::get('/change-password', [PasswordController::class, 'changeForm'])->name('password.change.form');
+    Route::post('/change-password', [PasswordController::class, 'change'])->name('password.change');
 });
 
 // ═══════════════════════════════════════════
@@ -59,16 +61,19 @@ Route::middleware(['auth', 'role:super_admin,admin,teacher'])->group(function ()
     Route::get('/students-export', [StudentController::class, 'exportCsv'])->name('students.export');
     Route::get('/students-import', [StudentController::class, 'showImport'])->name('students.import');
     Route::post('/students-import', [StudentController::class, 'importCsv'])->name('students.import.store');
+    Route::get('/students/id-cards', [StudentController::class, 'idCards'])->name('students.id-cards');
 
     // Classes & Sections
     Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
     Route::post('/classes', [ClassController::class, 'store'])->name('classes.store');
     Route::post('/classes/{classModel}/sections', [ClassController::class, 'addSection'])->name('classes.addSection');
     Route::delete('/classes/{classModel}', [ClassController::class, 'destroy'])->name('classes.destroy');
+    Route::delete('/sections/{section}', [ClassController::class, 'deleteSection'])->name('sections.destroy');
 
     // Attendance
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
+    Route::get('/attendance/report', [AttendanceController::class, 'report'])->name('attendance.report');
 
     // Fees
     Route::get('/fees', [FeeController::class, 'index'])->name('fees.index');
@@ -78,6 +83,8 @@ Route::middleware(['auth', 'role:super_admin,admin,teacher'])->group(function ()
     Route::get('/fees/bulk', [FeeController::class, 'bulkCreate'])->name('fees.bulk');
     Route::post('/fees/bulk', [FeeController::class, 'bulkStore'])->name('fees.bulk.store');
     Route::get('/fees/dues', [FeeController::class, 'duesReport'])->name('fees.dues');
+    Route::get('/fees/receipt/{payment}', [FeeController::class, 'receipt'])->name('fees.receipt');
+    Route::get('/fees/bulk-receipts', [FeeController::class, 'bulkReceipts'])->name('fees.bulk-receipts');
 
     // Transport
     Route::get('/transport', [TransportController::class, 'index'])->name('transport.index');
@@ -95,6 +102,11 @@ Route::middleware(['auth', 'role:super_admin,admin,teacher'])->group(function ()
 
     // Staff
     Route::resource('staff', StaffController::class)->except(['show', 'destroy']);
+
+    // Staff Attendance
+    Route::get('/staff-attendance', [StaffAttendanceController::class, 'index'])->name('staff-attendance.index');
+    Route::post('/staff-attendance', [StaffAttendanceController::class, 'store'])->name('staff-attendance.store');
+    Route::get('/staff-attendance/report', [StaffAttendanceController::class, 'report'])->name('staff-attendance.report');
 
     // Notices (create/delete - admin/teacher)
     Route::get('/notices/create', [NoticeController::class, 'create'])->name('notices.create');
@@ -135,6 +147,14 @@ Route::middleware(['auth', 'role:super_admin,admin,teacher'])->group(function ()
     // Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    // Reset user password (admin can reset staff/students)
+    Route::get('/user/{user}/reset-password', [PasswordController::class, 'resetForm'])->name('password.reset-form');
+    Route::post('/user/{user}/reset-password', [PasswordController::class, 'reset'])->name('password.reset-user');
+
+    // Student Promotion
+    Route::get('/promotion', [PromotionController::class, 'index'])->name('promotion.index');
+    Route::post('/promotion', [PromotionController::class, 'promote'])->name('promotion.promote');
 });
 
 // ═══════════════════════════════════════════
@@ -161,6 +181,8 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::post('/schools/{school}/suspend', [SuperAdminController::class, 'suspendSchool'])->name('schools.suspend');
     Route::post('/schools/{school}/payment', [SuperAdminController::class, 'recordPayment'])->name('schools.payment');
     Route::get('/payments', [SuperAdminController::class, 'payments'])->name('payments');
+    Route::post('/schools/{school}/impersonate', [SuperAdminController::class, 'impersonate'])->name('schools.impersonate');
+    Route::get('/exit-impersonate', [SuperAdminController::class, 'exitImpersonate'])->name('exit-impersonate');
 });
 
 // ═══════════════════════════════════════════

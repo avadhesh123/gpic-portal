@@ -25,15 +25,25 @@
                 <thead><tr><th>Class</th><th>Sections</th><th>Students</th><th></th></tr></thead>
                 <tbody>
                 @foreach($classes as $c)
+                @php $sectionCount = $c->sections->count(); @endphp
                 <tr>
                     <td><strong>{{ $c->name }}</strong></td>
                     <td>
                         @foreach($c->sections as $sec)
-                        <span class="badge-status badge-present">{{ $sec->name }}</span>
+                        @php $secStudents = $sec->students->count(); @endphp
+                        <span style="display:inline-flex;align-items:center;gap:.2rem;margin:.15rem .1rem">
+                            <span class="badge-status badge-present">{{ $sec->name }} ({{ $secStudents }})</span>
+                            @if($sectionCount > 1 && $secStudents == 0)
+                            <form method="POST" action="{{ route('sections.destroy', $sec->id) }}" style="display:inline" onsubmit="return confirm('Delete section {{ $sec->name }}?')">
+                                @csrf @method('DELETE')
+                                <button style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.7rem;padding:0" title="Delete section"><i class="fas fa-times"></i></button>
+                            </form>
+                            @endif
+                        </span>
                         @endforeach
                         <form method="POST" action="{{ route('classes.addSection', $c->id) }}" style="display:inline-flex;gap:.3rem;margin-top:.3rem">
                             @csrf
-                            <input type="text" name="name" class="form-control" style="width:50px;padding:.2rem .4rem;font-size:.7rem" placeholder="A" required>
+                            <input type="text" name="name" class="form-control" style="width:50px;padding:.2rem .4rem;font-size:.7rem" placeholder="B" required>
                             <button class="btn btn-outline btn-sm" style="padding:.15rem .4rem;font-size:.65rem">+</button>
                         </form>
                     </td>

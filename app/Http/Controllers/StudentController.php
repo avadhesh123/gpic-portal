@@ -256,4 +256,28 @@ class StudentController extends Controller
 
         return redirect()->route('students.index')->with('success', $msg);
     }
+
+    // ── STUDENT ID CARDS ──
+    public function idCards(Request $request)
+    {
+        $schoolId = session('school_id');
+        $school = \App\Models\School::find($schoolId);
+        $classes = ClassModel::with('sections')->where('school_id', $schoolId)->orderBy('sort_order')->get();
+
+        if (!$request->filled('class_id')) {
+            return view('students.id-cards-select', compact('classes'));
+        }
+
+        $query = Student::with(['class', 'section'])
+            ->where('school_id', $schoolId)
+            ->where('class_id', $request->class_id)
+            ->where('status', 'active');
+
+        if ($request->filled('section_id')) {
+            $query->where('section_id', $request->section_id);
+        }
+
+        $students = $query->orderBy('name')->get();
+        return view('students.id-card', compact('students', 'school'));
+    }
 }

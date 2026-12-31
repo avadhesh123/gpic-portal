@@ -487,10 +487,21 @@
                 <i class="fas fa-users-cog"></i> Families / Siblings
             </a>
             @endif
+            @if(in_array('students', $modules) && in_array($role, ['admin', 'super_admin']))
+            <a href="{{ route('promotion.index') }}" class="nav-link {{ request()->routeIs('promotion.*') ? 'active' : '' }}">
+                <i class="fas fa-level-up-alt"></i> Promotion
+            </a>
+            <a href="{{ route('students.id-cards') }}" class="nav-link {{ request()->routeIs('students.id-cards') ? 'active' : '' }}">
+                <i class="fas fa-id-card"></i> ID Cards
+            </a>
+            @endif
 
             @if(in_array('attendance', $modules))
-            <a href="{{ route('attendance.index') }}" class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
+            <a href="{{ route('attendance.index') }}" class="nav-link {{ request()->routeIs('attendance.index') ? 'active' : '' }}">
                 <i class="fas fa-clipboard-check"></i> Attendance
+            </a>
+            <a href="{{ route('attendance.report') }}" class="nav-link {{ request()->routeIs('attendance.report') ? 'active' : '' }}">
+                <i class="fas fa-chart-line"></i> Attendance Report
             </a>
             @endif
             @endif
@@ -550,6 +561,9 @@
             <a href="{{ route('fees.dues') }}" class="nav-link {{ request()->routeIs('fees.dues') ? 'active' : '' }}">
                 <i class="fas fa-exclamation-triangle"></i> Dues Report
             </a>
+            <a href="{{ route('fees.bulk-receipts', ['class_id' => 0]) }}" class="nav-link {{ request()->routeIs('fees.bulk-receipts') ? 'active' : '' }}">
+                <i class="fas fa-receipt"></i> Bulk Receipts
+            </a>
             @endif
 
             @if(in_array('transport', $modules))
@@ -563,6 +577,9 @@
             <div class="nav-section">Staff</div>
             <a href="{{ route('staff.index') }}" class="nav-link {{ request()->routeIs('staff.*') ? 'active' : '' }}">
                 <i class="fas fa-users"></i> Staff Directory
+            </a>
+            <a href="{{ route('staff-attendance.index') }}" class="nav-link {{ request()->routeIs('staff-attendance.*') ? 'active' : '' }}">
+                <i class="fas fa-user-check"></i> Staff Attendance
             </a>
             @endif
 
@@ -587,9 +604,26 @@
                 <i class="fas fa-bullhorn"></i> Notices
             </a>
             @endif
+
+            @if(in_array($role, ['admin', 'super_admin']))
+            <div class="nav-section">Integrations</div>
+            <a href="{{ route('whatsapp.settings') }}" class="nav-link {{ request()->routeIs('whatsapp.*') ? 'active' : '' }}">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+            <a href="{{ route('school.landing.settings') }}" class="nav-link {{ request()->routeIs('school.landing.*') ? 'active' : '' }}">
+                <i class="fas fa-globe"></i> Landing Page
+            </a>
+            @endif
         </nav>
 
     </aside>
+
+    @if(session('impersonating'))
+    <div style="background:#059669;color:#fff;text-align:center;padding:.5rem;font-size:.85rem;font-weight:600;position:sticky;top:0;z-index:1100">
+        <i class="fas fa-user-shield"></i> Viewing as: {{ session('impersonate_school_name') }}
+        <a href="{{ route('superadmin.exit-impersonate') }}" style="color:#fff;margin-left:1rem;background:rgba(0,0,0,.2);padding:.25rem .75rem;border-radius:4px;text-decoration:none"><i class="fas fa-times"></i> Exit</a>
+    </div>
+    @endif
 
     <!-- Header -->
     <header class="header">
@@ -612,6 +646,9 @@
                     <div style="padding:.5rem .75rem;border-bottom:1px solid #e2e8f0;font-size:.75rem;color:#64748b;">
                         {{ ucfirst(auth()->user()->role) }}
                     </div>
+                    <a href="{{ route('password.change.form') }}" style="display:block;padding:.5rem .75rem;font-size:.8rem;color:#334155;text-decoration:none;border-bottom:1px solid #f1f5f9;">
+                        <i class="fas fa-key"></i> Change Password
+                    </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="dropdown-logout-btn">

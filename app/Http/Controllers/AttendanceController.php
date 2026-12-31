@@ -70,4 +70,47 @@ class AttendanceController extends Controller
             'date' => $request->date,
         ])->with('success', 'Attendance saved!');
     }
+
+    // ── ATTENDANCE REPORT ──
+    public function report(Request $request)
+    {
+        $schoolId = session('school_id');
+        $classes = ClassModel::with('sections')->where('school_id', $schoolId)->orderBy('sort_order')->get();
+        $report = collect();
+        $month = $request->get('month', date('n'));
+        $year = $request->get('year', date('Y'));
+
+        if ($request->filled('class_id')) {
+            $query = Student::where('school_id', $schoolId)
+                ->where('class_id', $request->class_id)
+                ->where('status', 'active')
+                ->with(['class', 'section']);
+
+            if ($request->filled('section_id')) {
+                $query->where('section_id', $request->section_id);
+            }
+
+            $students = $query->orderBy('name')->get();
+
+            $report = $students->map(function ($student) use ($month, $year, $schoolId) {
+                $records = Attendance::where('student_id', $student->id)
+                    ->where('school_id', $schoolId)
+                    ->whereMonth('date', $month)
+                    ->whereYear('date', $year)
+                    ->get();
+
+                return [
+                    'name' => $student->name,
+                    'admission_no' => $student->admission_no,
+                    'class' => ($student->class->name ?? '-') . ' - ' . ($student->section->name ?? ''),
+                    'working' => $records->count(),
+                    'present' => $records->where('status', 'present')->count(),
+                    'absent' => $records->where('status', 'absent')->count(),
+                    'late' => $records->where('status', 'late')->count(),
+                ];
+            });
+        }
+
+        return view('attendance.report', compact('classes', 'report', 'month', 'year'));
+    }
 }

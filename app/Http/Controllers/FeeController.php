@@ -5,6 +5,7 @@ use App\Models\FeeInvoice;
 use App\Models\FeePayment;
 use App\Models\Student;
 use App\Models\ClassModel;
+use App\Models\School;
 use App\Models\AcademicSession;
 use App\Models\TransportStop;
 use Illuminate\Http\Request;
@@ -57,7 +58,6 @@ class FeeController extends Controller
         $items = [['name' => 'Monthly Fee', 'amount' => $request->amount]];
         $totalAmount = $request->amount;
 
-        // Auto-add transport fee if student has transport assigned
         if ($student->transport_stop_id) {
             $stop = TransportStop::find($student->transport_stop_id);
             if ($stop) {
@@ -98,7 +98,7 @@ class FeeController extends Controller
         $remaining = $invoice->total_amount - $invoice->paid_amount;
         $amount = min($request->amount, $remaining);
 
-        FeePayment::create([
+        $payment = FeePayment::create([
             'fee_invoice_id' => $invoice->id,
             'student_id' => $invoice->student_id,
             'amount' => $amount,
@@ -112,10 +112,20 @@ class FeeController extends Controller
         $invoice->status = $invoice->paid_amount >= $invoice->total_amount ? 'paid' : 'partial';
         $invoice->save();
 
-        return back()->with('success', "₹{$amount} payment recorded!");
+        return back()->with('success', "₹{$amount} payment recorded! <a href='" . route('fees.receipt', $payment->id) . "' target='_blank'>Print Receipt</a>");
     }
 
-    // ── BULK INVOICE: Generate for whole class ──
+    // ── FEE RECEIPT ──
+    public function receipt(FeePayment $payment)
+    {
+        $invoice = FeeInvoice::with('items')->findOrFail($payment->fee_invoice_id);
+        $student = Student::with(['class', 'section'])->findOrFail($payment->student_id);
+        $school = School::find(session('school_id'));
+
+        return view('fees.receipt', compact('payment', 'invoice', 'student', 'school'));
+    }
+
+    // ── BULK INVOICE ──
     public function bulkCreate()
     {
         $schoolId = session('school_id');
@@ -149,14 +159,11 @@ class FeeController extends Controller
             return redirect()->back()->with('error', 'No active students found in this class/section.');
         }
 
-        $baseTotal = $request->amount;
         $count = 0;
-
         foreach ($students as $student) {
-            $totalAmount = $baseTotal;
+            $totalAmount = $request->amount;
             $items = [['name' => 'Monthly Fee', 'amount' => $request->amount]];
 
-            // Auto-add transport fee if student has transport assigned
             if ($student->transport_stop_id) {
                 $stop = TransportStop::find($student->transport_stop_id);
                 if ($stop) {
@@ -207,5 +214,31 @@ class FeeController extends Controller
         $students = $query->orderBy('name')->paginate(50);
 
         return view('fees.dues', compact('students', 'classes'));
+    }
+
+    // ── BULK RECEIPT DOWNLOAD (class-wise) ──
+    public function bulkReceipts(Request $request)
+    {
+        $request->validate(['class_id' => 'required|exists:classes,id']);
+        $schoolId = session('school_id');
+        $school = School::find($schoolId);
+
+        $query = FeePayment::with(['student.class', 'student.section', 'invoice.items'])
+            ->whereHas('student', fn($q) => $q->where('school_id', $schoolId)->where('class_id', $request->class_id));
+
+        if ($request->filled('month')) {
+            $query->whereMonth('payment_date', $request->month);
+        }
+        if ($request->filled('year')) {
+            $query->whereYear('payment_date', $request->year);
+        }
+
+        $payments = $query->orderBy('payment_date', 'desc')->get();
+
+        if ($payments->isEmpty()) {
+            return back()->with('error', 'No payments found for this class/period.');
+        }
+
+        return view('fees.bulk-receipts', compact('payments', 'school'));
     }
 }

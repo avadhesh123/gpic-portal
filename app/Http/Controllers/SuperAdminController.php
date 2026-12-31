@@ -238,4 +238,24 @@ class SuperAdminController extends Controller
         $totalReceived = SubscriptionPayment::where('status', 'paid')->sum('amount');
         return view('superadmin.payments', compact('payments', 'totalReceived'));
     }
+
+    // ── Impersonate School ──
+    public function impersonate(School $school)
+    {
+        // Store super admin flag so we can show exit banner
+        session([
+            'school_id' => $school->id,
+            'school_name' => $school->name,
+            'impersonating' => true,
+            'impersonate_school_name' => $school->name,
+        ]);
+
+        return redirect()->route('dashboard')->with('success', 'Logged in as ' . $school->name);
+    }
+
+    public function exitImpersonate()
+    {
+        session()->forget(['school_id', 'school_name', 'impersonating', 'impersonate_school_name']);
+        return redirect()->route('superadmin.dashboard')->with('success', 'Returned to Super Admin panel.');
+    }
 }
