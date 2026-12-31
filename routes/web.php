@@ -57,11 +57,12 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:super_admin,admin,teacher'])->group(function () {
 
     // Students
-    Route::resource('students', StudentController::class);
+
     Route::get('/students-export', [StudentController::class, 'exportCsv'])->name('students.export');
     Route::get('/students-import', [StudentController::class, 'showImport'])->name('students.import');
     Route::post('/students-import', [StudentController::class, 'importCsv'])->name('students.import.store');
     Route::get('/students/id-cards', [StudentController::class, 'idCards'])->name('students.id-cards');
+    Route::resource('students', StudentController::class);
 
     // Classes & Sections
     Route::get('/classes', [ClassController::class, 'index'])->name('classes.index');
